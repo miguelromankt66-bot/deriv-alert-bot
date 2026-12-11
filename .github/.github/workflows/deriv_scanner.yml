@@ -1,0 +1,70 @@
+name: Astrotrading Deriv Alert Scanner
+
+on:
+  schedule:
+    # Ejecuta cada 15 minutos 24/7 (GRATIS ilimitado en repositorio público; tus claves van cifradas en Secrets).
+    # Si prefieres repositorio PRIVADO, cambia "*/15" por "*/30" para quedar dentro de los 2,000 min gratis/mes.
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_telegram:
+        description: "Enviar mensaje de prueba a Telegram antes de escanear"
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deriv-alert-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Restaurar y guardar estado anti-duplicados
+        uses: actions/cache@v4
+        with:
+          path: alert_state.json
+          key: deriv-alert-state-${{ github.run_id }}
+          restore-keys: |
+            deriv-alert-state-
+
+      - name: Probar conexión a Telegram (opcional)
+        if: ${{ inputs.test_telegram == true }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MPLCONFIGDIR: /tmp/matplotlib
+        run: python run_scanner.py --test-telegram
+
+      - name: Escanear Deriv (M15, M30, H1 con filtro H4)
+        env:
+          DERIV_WS_URL: wss://api.derivws.com/trading/v1/options/ws/public
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SYMBOLS: R_10,R_25,R_50,R_75,R_100,BOOM1000,BOOM500,BOOM300N,CRASH1000,CRASH500,CRASH300N
+          TIMEFRAMES: M15,M30,H1
+          MIN_CONFLUENCES: "2"
+          MIN_QUALITY_SCORE: "82"
+          REQUIRE_CONFIRMATION: "true"
+          REQUIRE_HTF_ALIGNMENT: "true"
+          BOOM_CRASH_WITH_SPIKE_ONLY: "true"
+          MIN_RR_RATIO: "1.6"
+          COOLDOWN_MINUTES: "60"
+          SAVE_CHARTS_LOCALLY: "false"
+          MPLCONFIGDIR: /tmp/matplotlib
+        run: python run_scanner.py --once
