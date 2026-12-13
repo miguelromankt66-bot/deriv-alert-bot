@@ -8,8 +8,10 @@ from typing import Literal
 
 Direction = Literal["BUY", "SELL"]
 TrendBias = Literal["BULLISH", "BEARISH", "NEUTRAL"]
-Grade = Literal["A+", "A", "B"]
+Grade = Literal["A+", "A", "B", "C"]
 SymbolProfile = Literal["VOLATILITY", "BOOM", "CRASH"]
+
+GRADE_RANK: dict[str, int] = {"C": 0, "B": 1, "A": 2, "A+": 3}
 
 
 @dataclass(frozen=True)
@@ -186,6 +188,7 @@ class ConfluenceSignal:
     atr: float
     snapshot: AnalysisSnapshot
     profile: SymbolProfile = "VOLATILITY"
+    risk_notes: list[str] = field(default_factory=list)
 
     @property
     def score(self) -> int:

@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Astrotrading — Alertas Deriv</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="./icons/icon-192.png" alt="Astrotrading" class="brand-icon" />
+      <div>
+        <h1>Astrotrading</h1>
+        <p id="sync-status" class="sync-status">Cargando radar...</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-sound" class="icon-btn" title="Sonido y vibración" aria-label="Sonido y vibración">
+        <span id="sound-icon">🔕</span>
+      </button>
+      <button id="btn-refresh" class="icon-btn" title="Actualizar ahora" aria-label="Actualizar">
+        ↻
+      </button>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <!-- Banner activación sonido / notificaciones -->
+    <section id="alert-banner" class="sound-banner hidden">
+      <div class="sound-banner-text">
+        <strong>🔊 Activa sonido y vibración</strong>
+        <span>Recibe aviso sonoro y vibración en tu celular cuando aparezca una nueva entrada Grado A+.</span>
+      </div>
+      <div class="sound-banner-btns">
+        <button id="btn-enable-alerts" class="btn btn-primary btn-sm">Activar</button>
+        <button id="btn-test-sound" class="btn btn-ghost btn-sm">Probar</button>
+      </div>
+    </section>
+
+    <!-- Panel global de preferencias (solo visible en Radar y Alertas) -->
+    <section id="prefs-card" class="prefs-card">
+      <div class="prefs-row">
+        <span class="prefs-label">⏱️ Temporalidades</span>
+        <div class="prefs-chips" id="tf-prefs">
+          <button class="chip chip-sm active" data-tf="M15">M15</button>
+          <button class="chip chip-sm active" data-tf="M30">M30</button>
+          <button class="chip chip-sm active" data-tf="H1">H1</button>
+        </div>
+      </div>
+      <div class="prefs-row">
+        <span class="prefs-label">🎯 Nivel de riesgo</span>
+        <div class="prefs-chips" id="grade-prefs">
+          <button class="chip chip-sm active" data-grade="A+">🏆 Solo A+</button>
+          <button class="chip chip-sm" data-grade="A">⭐ Desde A</button>
+          <button class="chip chip-sm" data-grade="B">🟡 Desde B</button>
+          <button class="chip chip-sm" data-grade="C">🟠 Desde C</button>
+        </div>
+      </div>
+      <p id="prefs-summary" class="prefs-hint">Modo Conservador: solo entradas A+ (82–100/100) en M15, M30, H1.</p>
+    </section>
+
+    <!-- TAB 1: RADAR -->
+    <section id="tab-radar" class="tab-panel active">
+      <div class="kpi-strip">
+        <div class="kpi-mini">
+          <span class="kpi-label">Índices</span>
+          <strong id="kpi-symbols">—</strong>
+        </div>
+        <div class="kpi-mini kpi-amber">
+          <span class="kpi-label">🔥 Calentando</span>
+          <strong id="kpi-warming">—</strong>
+        </div>
+        <div class="kpi-mini kpi-emerald">
+          <span class="kpi-label">🏆 Alertas A+</span>
+          <strong id="kpi-alerts">—</strong>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="radar-filters">
+        <button class="chip active" data-filter="ALL">Todos</button>
+        <button class="chip" data-filter="WARMING">🔥 Calentando</button>
+        <button class="chip" data-filter="VOLATILITY">📈 Volatility</button>
+        <button class="chip" data-filter="BOOM_CRASH">⚡ Boom & Crash</button>
+      </div>
+
+      <div id="radar-list" class="card-list"></div>
+    </section>
+
+    <!-- TAB 2: ALERTAS -->
+    <section id="tab-alerts" class="tab-panel">
+      <div class="section-head">
+        <h2 id="alerts-heading">Alertas Activas</h2>
+        <button id="btn-test-alert-tab" class="btn btn-ghost btn-xs">🔊 Probar aviso</button>
+      </div>
+      <p class="section-sub">
+        Cada alerta muestra su puntaje de efectividad (ej. 88/100). Toca el gráfico para ampliarlo o copia SL/TP directo a MT5.
+      </p>
+      <div id="alerts-list" class="card-list"></div>
+    </section>
+
+    <!-- TAB 3: DIARIO -->
+    <section id="tab-journal" class="tab-panel">
+      <div class="section-head">
+        <h2>Diario & Estadísticas</h2>
+        <div class="inline-actions">
+          <button id="btn-export-journal" class="btn btn-ghost btn-xs">Exportar</button>
+          <label class="btn btn-ghost btn-xs file-btn">
+            Importar
+            <input type="file" id="input-import-journal" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="kpi-grid-2">
+        <div class="kpi-card">
+          <span class="kpi-label">Tasa de Acierto</span>
+          <strong id="stat-winrate">0%</strong>
+          <small id="stat-wlb">0W · 0L · 0BE</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Balance Neto (R)</span>
+          <strong id="stat-net-r">+0.00R</strong>
+          <small id="stat-net-usd">$0.00 registrados</small>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Rendimiento por Índice</h3>
+        <div id="stat-by-symbol" class="stats-table"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head compact">
+          <h3 class="card-title">Operaciones Registradas</h3>
+          <button id="btn-add-manual-trade" class="btn btn-primary btn-xs">+ Manual</button>
+        </div>
+        <div id="journal-entries" class="journal-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CALCULADORA DE RIESGO MT5 -->
+    <section id="tab-calc" class="tab-panel">
+      <div class="section-head">
+        <h2>Calculadora MT5</h2>
+        <span class="pill pill-cyan">Gestión ≤ 1%</span>
+      </div>
+
+      <div class="card calc-card">
+        <div class="form-row-2">
+          <div class="field">
+            <label for="calc-balance">Saldo cuenta ($ USD)</label>
+            <input type="number" id="calc-balance" value="100" step="10" min="1" />
+          </div>
+          <div class="field">
+            <label for="calc-risk-pct">Riesgo (%)</label>
+            <input type="number" id="calc-risk-pct" value="1" step="0.25" min="0.1" max="10" />
+          </div>
+        </div>
+
+        <div class="quick-pcts">
+          <button class="chip" data-risk="0.5">0.5%</button>
+          <button class="chip active" data-risk="1">1%</button>
+          <button class="chip" data-risk="1.5">1.5%</button>
+          <button class="chip" data-risk="2">2%</button>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="calc-symbol">Índice Deriv</label>
+            <select id="calc-symbol">
+              <option value="R_75">Volatility 75 (mín 0.001)</option>
+              <option value="R_100">Volatility 100 (mín 0.50)</option>
+              <option value="R_50">Volatility 50 (mín 4.00)</option>
+              <option value="R_25">Volatility 25 (mín 0.50)</option>
+              <option value="R_10">Volatility 10 (mín 0.50)</option>
+              <option value="BOOM1000">Boom 1000 (mín 0.20)</option>
+              <option value="BOOM500">Boom 500 (mín 0.20)</option>
+              <option value="BOOM300N">Boom 300 (mín 1.00)</option>
+              <option value="CRASH1000">Crash 1000 (mín 0.20)</option>
+              <option value="CRASH500">Crash 500 (mín 0.20)</option>
+              <option value="CRASH300N">Crash 300 (mín 0.50)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="calc-point-val">$ por 1.0 pt (1 lote)</label>
+            <input type="number" id="calc-point-val" value="1" step="0.1" min="0.01" />
+          </div>
+        </div>
+
+        <div class="form-row-3">
+          <div class="field">
+            <label for="calc-entry">Entrada</label>
+            <input type="number" id="calc-entry" step="0.01" placeholder="6156.19" />
+          </div>
+          <div class="field">
+            <label for="calc-sl">Stop Loss</label>
+            <input type="number" id="calc-sl" step="0.01" placeholder="6112.50" />
+          </div>
+          <div class="field">
+            <label for="calc-tp">TP1</label>
+            <input type="number" id="calc-tp" step="0.01" placeholder="6234.85" />
+          </div>
+        </div>
+
+        <div class="calc-results" id="calc-results">
+          <div class="res-box res-primary">
+            <span>Lotaje sugerido MT5</span>
+            <strong id="out-lots">—</strong>
+            <small id="out-lot-note">Verifica el lotaje mínimo en MT5</small>
+          </div>
+          <div class="res-grid">
+            <div class="res-item">
+              <span>Riesgo máx. ($)</span>
+              <strong id="out-risk-usd" class="text-rose">$1.00</strong>
+            </div>
+            <div class="res-item">
+              <span>Distancia SL</span>
+              <strong id="out-sl-pts">—</strong>
+            </div>
+            <div class="res-item">
+              <span>Relación R:R</span>
+              <strong id="out-rr" class="text-emerald">—</strong>
+            </div>
+            <div class="res-item">
+              <span>Ganancia TP1 ($)</span>
+              <strong id="out-tp-usd" class="text-emerald">—</strong>
+            </div>
+          </div>
+          <div class="be-bar">
+            <div>
+              <span>🛡️ Nivel Breakeven (1:1):</span>
+              <strong id="out-be">—</strong>
+            </div>
+            <button id="btn-copy-be" class="btn btn-ghost btn-xs">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card info-card">
+        <h3 class="card-title">🔔 Notificaciones 24/7 en Android</h3>
+        <p class="muted-text">
+          Con la pantalla apagada, la app <strong>ntfy</strong> te avisa 24/7 con sonido fuerte y vibración
+          (independiente de Telegram), y al tocar el aviso abre directo <strong>Astrotrading</strong>. Con la app abierta,
+          las alertas nuevas también suenan y vibran aquí al instante según tu filtro de riesgo.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Barra de navegación inferior -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="radar">
+      <span class="nav-icon">📡</span>
+      <span>Radar</span>
+    </button>
+    <button class="nav-item" data-tab="alerts">
+      <span class="nav-icon">🔔<em id="nav-alerts-badge" class="badge hidden">0</em></span>
+      <span>Alertas</span>
+    </button>
+    <button class="nav-item" data-tab="journal">
+      <span class="nav-icon">📓</span>
+      <span>Diario</span>
+    </button>
+    <button class="nav-item" data-tab="calc">
+      <span class="nav-icon">🧮</span>
+      <span>Riesgo</span>
+    </button>
+  </nav>
+
+  <!-- Modal zoom gráfico -->
+  <div id="chart-modal" class="modal hidden">
+    <div class="modal-backdrop" id="modal-close-bg"></div>
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="modal-title">Gráfico</strong>
+        <button id="modal-close-btn" class="icon-btn">✕</button>
+      </div>
+      <div class="modal-img-wrap">
+        <img id="modal-img" src="" alt="Gráfico de alerta" />
+      </div>
+      <p class="modal-hint">Pellizca o gira el celular en horizontal para ver cada nivel en detalle.</p>
+    </div>
+  </div>
+
+  <!-- Modal registrar resultado en diario -->
+  <div id="journal-modal" class="modal hidden">
+    <div class="modal-backdrop" id="jmodal-close-bg"></div>
+    <div class="modal-box modal-form">
+      <div class="modal-head">
+        <strong id="jmodal-title">Registrar operación</strong>
+        <button id="jmodal-close-btn" class="icon-btn">✕</button>
+      </div>
+      <form id="journal-form">
+        <input type="hidden" id="jf-id" />
+        <div class="form-row-2">
+          <div class="field">
+            <label for="jf-symbol">Índice</label>
+            <input type="text" id="jf-symbol" required placeholder="Boom 500" />
+          </div>
+          <div class="field">
+            <label for="jf-tf">Temporalidad</label>
+            <select id="jf-tf">
+              <option value="M15">M15</option>
+              <option value="M30">M30</option>
+              <option value="H1" selected>H1</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="jf-dir">Dirección</label>
+            <select id="jf-dir">
+              <option value="BUY">COMPRA</option>
+              <option value="SELL">VENTA</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="jf-outcome">Resultado</label>
+            <select id="jf-outcome">
+              <option value="WIN">✅ Ganada</option>
+              <option value="LOSS">❌ Perdida</option>
+              <option value="BE">⚖️ Breakeven</option>
+              <option value="SKIP">⏭️ No tomada</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="jf-r">Resultado en R</label>
+            <input type="number" id="jf-r" step="0.1" value="1.8" />
+          </div>
+          <div class="field">
+            <label for="jf-usd">Resultado en $ (opcional)</label>
+            <input type="number" id="jf-usd" step="0.01" placeholder="0.00" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="jf-note">Nota rápida (opcional)</label>
+          <input type="text" id="jf-note" placeholder="Ej: Entré en retroceso a la línea de tendencia" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Guardar en Diario</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast feedback -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-"""Motor integrador v4: Perfiles Volatility/Boom/Crash + 5 pilares + MTF + RSI + Confirmación + R:R."""
+"""Motor integrador v4.5: Perfiles Volatility/Boom/Crash + 4 niveles de riesgo (A+, A, B, C)."""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from src.analysis.swings import compute_atr, compute_rsi, determine_trend_bias, 
 from src.analysis.trendlines import check_trendline_confluence, detect_trendlines
 from src.config import AnalysisConfig, get_symbol_profile
 from src.models import (
+    GRADE_RANK,
     AnalysisSnapshot,
     Candle,
     CandleConfirmation,
@@ -41,6 +42,22 @@ def compute_htf_bias(
     return determine_trend_bias(eval_htf, swings)
 
 
+def _cap_grade(current_cap: Grade, max_allowed: Grade) -> Grade:
+    return max_allowed if GRADE_RANK[max_allowed] < GRADE_RANK[current_cap] else current_cap
+
+
+def _score_to_grade(score: int, cap: Grade) -> Grade:
+    if score >= 82:
+        raw: Grade = "A+"
+    elif score >= 68:
+        raw = "A"
+    elif score >= 54:
+        raw = "B"
+    else:
+        raw = "C"
+    return _cap_grade(raw, cap)
+
+
 def _build_trade_plan(
     direction: Direction,
     candles: list[Candle],
@@ -51,8 +68,11 @@ def _build_trade_plan(
     fib_setup: FibSetup | None,
     swings: list[SwingPoint],
     cfg: AnalysisConfig,
+    min_rr_override: float | None = None,
 ) -> tuple[TradePlan | None, str | None]:
     """Calcula SL/TP orientativos y verifica que haya espacio libre para R:R mínimo."""
+    _ = fvgs
+    min_rr = min_rr_override if min_rr_override is not None else cfg.min_rr_ratio
     entry = candles[-1].close
     recent_bars = candles[-3:]
 
@@ -77,30 +97,30 @@ def _build_trade_plan(
         nearest_wall = obstacles[0] if obstacles else None
         if nearest_wall is not None:
             room_rr = (nearest_wall - entry) / risk
-            if room_rr < cfg.min_rr_ratio:
-                return None, f"Resistencia muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {cfg.min_rr_ratio:.1f})"
+            if room_rr < min_rr:
+                return None, f"Resistencia muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
 
         target_candidates: list[float] = []
         if nearest_wall is not None:
             target_candidates.append(nearest_wall - 0.15 * atr)
-        if fib_setup is not None and fib_setup.direction == "BUY" and fib_setup.end_price > entry + cfg.min_rr_ratio * risk:
+        if fib_setup is not None and fib_setup.direction == "BUY" and fib_setup.end_price > entry + min_rr * risk:
             target_candidates.append(fib_setup.end_price)
         for sp in reversed(swings):
-            if sp.kind == "HIGH" and sp.price > entry + cfg.min_rr_ratio * risk:
+            if sp.kind == "HIGH" and sp.price > entry + min_rr * risk:
                 target_candidates.append(sp.price)
                 break
 
-        default_tp1 = entry + max(1.8, cfg.min_rr_ratio) * risk
+        default_tp1 = entry + max(1.8, min_rr) * risk
         if target_candidates:
-            valid = [t for t in target_candidates if (t - entry) / risk >= cfg.min_rr_ratio]
+            valid = [t for t in target_candidates if (t - entry) / risk >= min_rr]
             tp1 = min(valid) if valid else default_tp1
             tp1 = min(tp1, entry + cfg.tp1_max_rr * risk)
         else:
             tp1 = min(default_tp1, entry + cfg.tp1_max_rr * risk)
 
         rr = round((tp1 - entry) / risk, 2)
-        if rr < cfg.min_rr_ratio:
-            return None, f"R:R insuficiente ({rr:.2f} < {cfg.min_rr_ratio:.1f})"
+        if rr < min_rr:
+            return None, f"R:R insuficiente ({rr:.2f} < {min_rr:.1f})"
 
         tp2 = max(tp1 + 1.0 * risk, entry + 3.2 * risk)
         return (
@@ -136,30 +156,30 @@ def _build_trade_plan(
     nearest_wall = obstacles[0] if obstacles else None
     if nearest_wall is not None:
         room_rr = (entry - nearest_wall) / risk
-        if room_rr < cfg.min_rr_ratio:
-            return None, f"Soporte muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {cfg.min_rr_ratio:.1f})"
+        if room_rr < min_rr:
+            return None, f"Soporte muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
 
     target_candidates = []
     if nearest_wall is not None:
         target_candidates.append(nearest_wall + 0.15 * atr)
-    if fib_setup is not None and fib_setup.direction == "SELL" and fib_setup.end_price < entry - cfg.min_rr_ratio * risk:
+    if fib_setup is not None and fib_setup.direction == "SELL" and fib_setup.end_price < entry - min_rr * risk:
         target_candidates.append(fib_setup.end_price)
     for sp in reversed(swings):
-        if sp.kind == "LOW" and sp.price < entry - cfg.min_rr_ratio * risk:
+        if sp.kind == "LOW" and sp.price < entry - min_rr * risk:
             target_candidates.append(sp.price)
             break
 
-    default_tp1 = entry - max(1.8, cfg.min_rr_ratio) * risk
+    default_tp1 = entry - max(1.8, min_rr) * risk
     if target_candidates:
-        valid = [t for t in target_candidates if (entry - t) / risk >= cfg.min_rr_ratio]
+        valid = [t for t in target_candidates if (entry - t) / risk >= min_rr]
         tp1 = max(valid) if valid else default_tp1
         tp1 = max(tp1, entry - cfg.tp1_max_rr * risk)
     else:
         tp1 = max(default_tp1, entry - cfg.tp1_max_rr * risk)
 
     rr = round((entry - tp1) / risk, 2)
-    if rr < cfg.min_rr_ratio:
-        return None, f"R:R insuficiente ({rr:.2f} < {cfg.min_rr_ratio:.1f})"
+    if rr < min_rr:
+        return None, f"R:R insuficiente ({rr:.2f} < {min_rr:.1f})"
 
     tp2 = min(tp1 - 1.0 * risk, entry - 3.2 * risk)
     return (
@@ -181,6 +201,8 @@ def _compute_quality_grade(
     htf_bias: TrendBias,
     confirmation: CandleConfirmation | None,
     plan: TradePlan,
+    grade_cap: Grade,
+    penalty: int = 0,
 ) -> tuple[int, Grade]:
     score = sum(h.weight for h in hits)
     if (direction == "BUY" and htf_bias == "BULLISH") or (direction == "SELL" and htf_bias == "BEARISH"):
@@ -191,13 +213,14 @@ def _compute_quality_grade(
         score += int(round(confirmation.strength * 14))
     if plan.risk_reward >= 2.2:
         score += 6
+    score -= penalty
 
     score = max(0, min(100, score))
-    if score >= 82:
-        return score, "A+"
-    if score >= 66:
-        return score, "A"
-    return score, "B"
+    grade = _score_to_grade(score, grade_cap)
+    # Ajustar score visual si fue limitado por un filtro estricto (para coherencia Grado <-> Score)
+    cap_ceil = {"A+": 100, "A": 81, "B": 67, "C": 53}[grade]
+    score = min(score, cap_ceil)
+    return score, grade
 
 
 def analyze_market(
@@ -208,9 +231,13 @@ def analyze_market(
     config: AnalysisConfig | None = None,
     htf_timeframe: str | None = None,
     htf_bias: TrendBias = "NEUTRAL",
+    min_grade: Grade | None = None,
 ) -> tuple[AnalysisSnapshot, ConfluenceSignal | None]:
-    """Ejecuta todos los detectores y filtros de seguridad según el perfil del índice."""
+    """Ejecuta todos los detectores y clasifica el setup en Grado A+, A, B o C."""
     cfg = config or AnalysisConfig()
+    effective_min_grade: Grade = min_grade or (cfg.min_grade if cfg.min_grade in GRADE_RANK else "A+")  # type: ignore[assignment]
+    strict_a_plus = effective_min_grade == "A+"
+
     if len(candles) < 30:
         raise ValueError(f"Se requieren al menos 30 velas para analizar {symbol} {timeframe}")
 
@@ -222,7 +249,7 @@ def analyze_market(
     trend_bias = determine_trend_bias(eval_candles, swings)
     effective_htf_bias = htf_bias if htf_timeframe else trend_bias
 
-    # 1. Soportes y Resistencias (con Flip S↔R)
+    # 1. Soportes y Resistencias
     sr_zones = detect_sr_zones(
         eval_candles,
         swings,
@@ -233,7 +260,7 @@ def analyze_market(
     )
     sr_buy, sr_sell = check_sr_confluence(eval_candles, sr_zones, atr, touch_atr=cfg.sr_touch_atr)
 
-    # 2. Fibonacci (Descuento/Premium)
+    # 2. Fibonacci
     fib_setup, fib_buy, fib_sell = detect_fibonacci(
         eval_candles,
         swings,
@@ -243,7 +270,7 @@ def analyze_market(
         key_levels=cfg.fib_key_levels,
     )
 
-    # 3. Order Blocks institucionales (frescos + FVG)
+    # 3. Order Blocks
     order_blocks = detect_order_blocks(
         eval_candles,
         atr,
@@ -253,7 +280,7 @@ def analyze_market(
     )
     ob_buy, ob_sell = check_ob_confluence(eval_candles, order_blocks, atr, touch_atr=cfg.ob_touch_atr)
 
-    # 4. Fair Value Gaps (5.º pilar institucional)
+    # 4. Fair Value Gaps (referencia visual en el gráfico)
     fvgs = detect_fvgs(
         eval_candles,
         atr,
@@ -261,7 +288,7 @@ def analyze_market(
         min_body_atr=cfg.fvg_min_body_atr,
         max_per_side=cfg.fvg_max_per_side,
     )
-    fvg_buy, fvg_sell = check_fvg_confluence(eval_candles, fvgs, atr, touch_atr=cfg.fvg_touch_atr)
+    check_fvg_confluence(eval_candles, fvgs, atr, touch_atr=cfg.fvg_touch_atr)
 
     # 5. Líneas de tendencia
     trendlines = detect_trendlines(
@@ -280,15 +307,12 @@ def analyze_market(
         break_tol_atr=cfg.tl_break_tolerance_atr,
     )
 
-    # 6. Confirmación de vela (adaptada a Volatility / Boom / Crash)
+    # 6. Confirmación de vela
     buy_conf, sell_conf = detect_candle_confirmation(eval_candles, atr, profile=profile)
 
-    # Los FVGs se mantienen visibles en el gráfico como referencia visual,
-    # pero las confluencias exigen los 4 pilares estructurales sólidos (S/R, Fibo, OB real, Tendencia)
-    _ = (fvg_buy, fvg_sell)
     buy_hits: list[ConfluenceHit] = [h for h in (sr_buy, fib_buy, ob_buy, tl_buy) if h is not None]
     sell_hits: list[ConfluenceHit] = [h for h in (sr_sell, fib_sell, ob_sell, tl_sell) if h is not None]
-    # Restricción de seguridad Boom & Crash: solo a favor del spike (evita slippage en SL)
+
     if cfg.boom_crash_with_spike_only:
         if profile == "BOOM":
             sell_hits = []
@@ -317,7 +341,7 @@ def analyze_market(
         sell_confirmation=sell_conf,
     )
 
-    # --- Filtro A: Mínimo de confluencias y bloqueo de empates ambiguos ---
+    # --- Filtro A: Mínimo de confluencias y empates ---
     buy_n, sell_n = len(buy_hits), len(sell_hits)
     if buy_n < cfg.min_confluences and sell_n < cfg.min_confluences:
         return snapshot, None
@@ -338,54 +362,106 @@ def analyze_market(
     else:
         chosen_dir, chosen_hits, chosen_conf = "SELL", sell_hits, sell_conf
 
-    # --- Filtro B: Alineación estricta con temporalidad mayor (MTF) ---
+    grade_cap: Grade = "A+"
+    penalty = 0
+    risk_notes: list[str] = []
+
+    # --- Filtro B: Alineación Multi-Temporalidad (MTF) ---
+    htf_opposed = (chosen_dir == "BUY" and effective_htf_bias == "BEARISH") or (
+        chosen_dir == "SELL" and effective_htf_bias == "BULLISH"
+    )
+    local_aligned = (chosen_dir == "BUY" and trend_bias == "BULLISH") or (
+        chosen_dir == "SELL" and trend_bias == "BEARISH"
+    )
+    local_opposed = (chosen_dir == "BUY" and trend_bias == "BEARISH") or (
+        chosen_dir == "SELL" and trend_bias == "BULLISH"
+    )
+
     if cfg.require_htf_alignment:
-        if chosen_dir == "BUY" and effective_htf_bias == "BEARISH":
-            snapshot.rejection_reason = f"Contra tendencia HTF ({htf_timeframe or timeframe} bajista)"
-            return snapshot, None
-        if chosen_dir == "SELL" and effective_htf_bias == "BULLISH":
-            snapshot.rejection_reason = f"Contra tendencia HTF ({htf_timeframe or timeframe} alcista)"
-            return snapshot, None
+        if htf_opposed:
+            reason = f"Contra tendencia HTF ({htf_timeframe or timeframe} {'bajista' if effective_htf_bias == 'BEARISH' else 'alcista'})"
+            if strict_a_plus or effective_min_grade in ("A", "B"):
+                snapshot.rejection_reason = reason
+                return snapshot, None
+            # En Grado C se permite como señal agresiva con advertencia clara
+            grade_cap = _cap_grade(grade_cap, "C")
+            penalty += 22
+            risk_notes.append(reason)
 
-        local_aligned = (chosen_dir == "BUY" and trend_bias == "BULLISH") or (
-            chosen_dir == "SELL" and trend_bias == "BEARISH"
-        )
-        local_opposed = (chosen_dir == "BUY" and trend_bias == "BEARISH") or (
-            chosen_dir == "SELL" and trend_bias == "BULLISH"
-        )
         if local_opposed and len(chosen_hits) < 3:
-            snapshot.rejection_reason = "Contra tendencia local con menos de 3 confluencias"
-            return snapshot, None
+            reason = "Contra tendencia local con menos de 3 confluencias"
+            if strict_a_plus:
+                snapshot.rejection_reason = reason
+                return snapshot, None
+            grade_cap = _cap_grade(grade_cap, "B")
+            penalty += 12
+            risk_notes.append(reason)
 
-        if cfg.require_directional_htf_intraday and timeframe in ("M15", "M30"):
-            if effective_htf_bias == "NEUTRAL":
+        if cfg.require_directional_htf_intraday and timeframe in ("M15", "M30") and effective_htf_bias == "NEUTRAL":
+            reason = f"En {timeframe} la tendencia mayor está lateral"
+            if strict_a_plus:
                 snapshot.rejection_reason = f"En {timeframe} se requiere tendencia HTF clara (actual: lateral)"
                 return snapshot, None
-        elif effective_htf_bias == "NEUTRAL":
-            if len(chosen_hits) < 3 and not local_aligned:
+            grade_cap = _cap_grade(grade_cap, "A")
+            penalty += 8
+            risk_notes.append(reason)
+        elif effective_htf_bias == "NEUTRAL" and len(chosen_hits) < 3 and not local_aligned:
+            reason = "HTF lateral sin tendencia local clara"
+            if strict_a_plus:
                 snapshot.rejection_reason = "HTF lateral sin tendencia local clara (requiere 3+ confluencias)"
                 return snapshot, None
+            grade_cap = _cap_grade(grade_cap, "B")
+            penalty += 10
+            risk_notes.append(reason)
 
-    # --- Filtro C: Momentum RSI (evitar agotamiento) ---
+    # --- Filtro C: Momentum RSI ---
     rsi_val = compute_rsi(eval_candles, period=cfg.rsi_period)
     if chosen_dir == "BUY" and rsi_val > cfg.rsi_buy_max:
-        snapshot.rejection_reason = f"Compra agotada (RSI {rsi_val:.1f} > {cfg.rsi_buy_max:.0f})"
-        return snapshot, None
+        reason = f"Compra agotada (RSI {rsi_val:.1f} > {cfg.rsi_buy_max:.0f})"
+        if strict_a_plus or effective_min_grade == "A":
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        grade_cap = _cap_grade(grade_cap, "C")
+        penalty += 14
+        risk_notes.append(reason)
     if chosen_dir == "SELL" and rsi_val < cfg.rsi_sell_min:
-        snapshot.rejection_reason = f"Venta sobrevendida (RSI {rsi_val:.1f} < {cfg.rsi_sell_min:.0f})"
-        return snapshot, None
+        reason = f"Venta sobrevendida (RSI {rsi_val:.1f} < {cfg.rsi_sell_min:.0f})"
+        if strict_a_plus or effective_min_grade == "A":
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        grade_cap = _cap_grade(grade_cap, "C")
+        penalty += 14
+        risk_notes.append(reason)
 
-    # --- Filtro D: Vela de confirmación institucional y anti-persecución ---
-    if cfg.require_confirmation_candle and chosen_conf is None:
-        snapshot.rejection_reason = f"Sin vela institucional de rechazo (Sweep/PinBar/Envolvente) para {chosen_dir}"
-        return snapshot, None
-
+    # --- Filtro D: Vela de confirmación y anti-persecución ---
     last_bar = eval_candles[-1]
-    if last_bar.range > cfg.max_entry_candle_atr * atr:
-        snapshot.rejection_reason = f"Vela de entrada sobreextendida ({last_bar.range / atr:.1f}x ATR)"
-        return snapshot, None
+    candle_in_dir = (chosen_dir == "BUY" and last_bar.is_bullish) or (chosen_dir == "SELL" and last_bar.is_bearish)
 
-    # --- Filtro E: Plan de riesgo (SL estructural + espacio libre + R:R mínimo) ---
+    if cfg.require_confirmation_candle and chosen_conf is None:
+        reason = f"Sin vela institucional de rechazo (Sweep/PinBar/Envolvente) para {chosen_dir}"
+        if strict_a_plus or effective_min_grade == "A":
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        if candle_in_dir:
+            grade_cap = _cap_grade(grade_cap, "B")
+            penalty += 10
+            risk_notes.append("Vela a favor sin patrón institucional fuerte")
+        else:
+            grade_cap = _cap_grade(grade_cap, "C")
+            penalty += 18
+            risk_notes.append("En zona sin vela de confirmación aún")
+
+    if last_bar.range > cfg.max_entry_candle_atr * atr:
+        reason = f"Vela de entrada sobreextendida ({last_bar.range / atr:.1f}x ATR)"
+        if strict_a_plus or effective_min_grade == "A":
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        grade_cap = _cap_grade(grade_cap, "C")
+        penalty += 15
+        risk_notes.append(reason)
+
+    # --- Filtro E: Plan de riesgo (SL estructural + espacio libre + R:R) ---
+    rr_floor = cfg.min_rr_ratio if strict_a_plus else (1.5 if effective_min_grade == "A" else (1.35 if effective_min_grade == "B" else 1.2))
     trade_plan, plan_err = _build_trade_plan(
         direction=chosen_dir,
         candles=eval_candles,
@@ -396,10 +472,15 @@ def analyze_market(
         fib_setup=fib_setup,
         swings=swings,
         cfg=cfg,
+        min_rr_override=rr_floor,
     )
     if trade_plan is None:
         snapshot.rejection_reason = plan_err
         return snapshot, None
+
+    if trade_plan.risk_reward < cfg.min_rr_ratio:
+        grade_cap = _cap_grade(grade_cap, "B" if trade_plan.risk_reward >= 1.35 else "C")
+        risk_notes.append(f"R:R moderado (1:{trade_plan.risk_reward:.1f})")
 
     quality_score, grade = _compute_quality_grade(
         direction=chosen_dir,
@@ -408,19 +489,27 @@ def analyze_market(
         htf_bias=effective_htf_bias,
         confirmation=chosen_conf,
         plan=trade_plan,
+        grade_cap=grade_cap,
+        penalty=penalty,
     )
-    if quality_score < cfg.min_quality_score:
+
+    if quality_score < 40:
+        snapshot.rejection_reason = f"Puntaje demasiado bajo ({quality_score}/100 < 40)"
+        return snapshot, None
+    if GRADE_RANK[grade] < GRADE_RANK[effective_min_grade]:
+        snapshot.rejection_reason = f"Calidad insuficiente (Grado {grade}, {quality_score}/100 < {effective_min_grade})"
+        return snapshot, None
+    if strict_a_plus and quality_score < cfg.min_quality_score:
         snapshot.rejection_reason = f"Calidad insuficiente (Grado {grade}, {quality_score}/{cfg.min_quality_score})"
         return snapshot, None
 
-    last = eval_candles[-1]
     signal = ConfluenceSignal(
         symbol=symbol,
         symbol_name=symbol_name,
         timeframe=timeframe,
         direction=chosen_dir,
-        current_price=last.close,
-        candle_epoch=last.epoch,
+        current_price=last_bar.close,
+        candle_epoch=last_bar.epoch,
         trend_bias=trend_bias,
         htf_timeframe=htf_timeframe,
         htf_bias=effective_htf_bias,
@@ -432,5 +521,6 @@ def analyze_market(
         atr=atr,
         snapshot=snapshot,
         profile=profile,
+        risk_notes=risk_notes,
     )
     return snapshot, signal

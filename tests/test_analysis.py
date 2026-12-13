@@ -289,3 +289,99 @@ def test_fvg_detection_and_boom_crash_spike_safety() -> None:
         htf_bias="BULLISH",
     )
     assert crash_sig is None
+
+
+def test_dashboard_exporter_generates_json_and_chart(tmp_path) -> None:
+    import json
+    from src.dashboard_exporter import build_tf_radar_item, export_dashboard
+
+    candles = _build_high_quality_bullish_setup()
+    cfg = AnalysisConfig(use_closed_candle=False, min_confluences=2)
+    snapshot, signal = analyze_market(
+        symbol="BOOM500",
+        symbol_name="Boom 500",
+        timeframe="H1",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H4",
+        htf_bias="BULLISH",
+    )
+    assert signal is not None
+
+    chart_png = render_signal_chart(signal)
+    tf_item = build_tf_radar_item(snapshot, signal)
+    assert tf_item["status"] == "SIGNAL"
+
+    radar = [
+        {
+            "symbol": "BOOM500",
+            "name": "Boom 500",
+            "profile": "BOOM",
+            "price": signal.current_price,
+            "h4_bias": "BULLISH",
+            "h1_bias": "BULLISH",
+            "timeframes": [tf_item],
+        }
+    ]
+    json_path = export_dashboard(tmp_path, radar, [(signal, chart_png)])
+    assert json_path.exists()
+    data = json.loads(json_path.read_text(encoding="utf-8"))
+    assert data["summary"]["total_symbols"] == 1
+    assert len(data["alerts"]) == 1
+    assert (tmp_path / data["alerts"][0]["chart_path"]).exists()
+
+
+def test_multigrade_tiers_allow_c_while_blocking_aplus() -> None:
+    candles = _build_high_quality_bullish_setup()
+    cfg = AnalysisConfig(use_closed_candle=False, min_confluences=2)
+
+    # Contra HTF bajista: estrictamente bloqueado en A+, pero visible como Grado C agresivo en la PWA
+    _, sig_strict = analyze_market(
+        symbol="R_75",
+        symbol_name="Volatility 75",
+        timeframe="M15",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H1",
+        htf_bias="BEARISH",
+        min_grade="A+",
+    )
+    assert sig_strict is None
+
+    _, sig_aggressive = analyze_market(
+        symbol="R_75",
+        symbol_name="Volatility 75",
+        timeframe="M15",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H1",
+        htf_bias="BEARISH",
+        min_grade="C",
+    )
+    assert sig_aggressive is not None
+    assert sig_aggressive.grade == "C"
+    assert sig_aggressive.quality_score <= 53
+    assert len(sig_aggressive.risk_notes) >= 1
+
+
+def test_ntfy_payload_headers_are_ascii_and_include_click_url() -> None:
+    from src.ntfy_notifier import format_ntfy_payload
+
+    candles = _build_high_quality_bullish_setup()
+    cfg = AnalysisConfig(use_closed_candle=False, min_confluences=2)
+    _, signal = analyze_market(
+        symbol="BOOM500",
+        symbol_name="Boom 500",
+        timeframe="H1",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H4",
+        htf_bias="BULLISH",
+    )
+    assert signal is not None
+    headers, body = format_ntfy_payload(signal, pwa_url="https://example.com/app/")
+    assert headers["Priority"] == "high"
+    assert headers["Click"] == "https://example.com/app/"
+    assert headers["Title"].isascii()
+    assert "Boom 500" in headers["Title"]
+    assert "Entrada:" in body

@@ -20,7 +20,8 @@ BIAS_LABELS = {
 GRADE_EMOJI = {
     "A+": "🏆",
     "A": "⭐",
-    "B": "✅",
+    "B": "🟡",
+    "C": "🟠",
 }
 
 PROFILE_LABELS = {

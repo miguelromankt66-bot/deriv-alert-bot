@@ -130,15 +130,16 @@ class AnalysisConfig:
     # Boom & Crash: por seguridad, operar solo a favor del spike (BUY en Boom, SELL en Crash)
     boom_crash_with_spike_only: bool = True
 
-    # Filtros de seguridad de entrada (Modelo v4 — alta selectividad)
+    # Filtros de seguridad de entrada (Grados A+, A, B, C)
     min_confluences: int = 2
-    min_quality_score: int = 82  # Estrictamente Grado A+
+    min_grade: str = "A+"  # Grado mínimo para emitir señal directa ("A+", "A", "B", "C")
+    min_quality_score: int = 82  # Estrictamente Grado A+ cuando min_grade == "A+"
     require_confirmation_candle: bool = True
     require_htf_alignment: bool = True
     require_directional_htf_intraday: bool = True
     block_ambiguous_ties: bool = True
     max_entry_candle_atr: float = 2.3
-    max_entry_candle_atr_bc: float = 3.2  # Boom/Crash permite velas de reacción con spike
+    max_entry_candle_atr_bc: float = 3.2
     rsi_period: int = 14
     rsi_buy_max: float = 64.0
     rsi_sell_min: float = 36.0
@@ -158,12 +159,20 @@ class BotConfig:
     deriv_ws_url: str = "wss://api.derivws.com/trading/v1/options/ws/public"
     telegram_bot_token: str = ""
     telegram_chat_id: str = ""
+    ntfy_topic: str = ""
+    ntfy_server_url: str = "https://ntfy.sh"
+    ntfy_min_grade: str = "A+"
+    pwa_url: str = ""
     symbols: list[str] = field(default_factory=lambda: list(DEFAULT_SYMBOLS))
     timeframes: list[str] = field(default_factory=lambda: ["M15", "M30", "H1"])
     scan_interval_seconds: int = 60
     cooldown_minutes: int = 60
     save_charts_locally: bool = True
     charts_output_dir: Path = field(default_factory=lambda: BASE_DIR / "alerts_output")
+    export_dashboard: bool = True
+    dashboard_min_grade: str = "C"  # La PWA recibe A+, A, B y C para filtrar en el celular
+    telegram_min_grade: str = "A+"  # Telegram recibe por defecto solo A+ (configurable en .env/Actions)
+    docs_dir: Path = field(default_factory=lambda: BASE_DIR / "docs")
     analysis: AnalysisConfig = field(default_factory=AnalysisConfig)
 
     @property
@@ -193,14 +202,28 @@ class BotConfig:
             "wss://api.derivws.com/trading/v1/options/ws/public",
         ).strip() or "wss://api.derivws.com/trading/v1/options/ws/public"
 
+        raw_tg_grade = os.getenv("TELEGRAM_MIN_GRADE", "A+").strip().upper()
+        tg_grade = raw_tg_grade if raw_tg_grade in ("A+", "A", "B", "C") else "A+"
+        raw_ntfy_grade = os.getenv("NTFY_MIN_GRADE", tg_grade).strip().upper()
+        ntfy_grade = raw_ntfy_grade if raw_ntfy_grade in ("A+", "A", "B", "C") else tg_grade
+        raw_dash_grade = os.getenv("DASHBOARD_MIN_GRADE", "C").strip().upper()
+        dash_grade = raw_dash_grade if raw_dash_grade in ("A+", "A", "B", "C") else "C"
+
         return cls(
             deriv_ws_url=ws_url,
             telegram_bot_token=os.getenv("TELEGRAM_BOT_TOKEN", "").strip(),
             telegram_chat_id=os.getenv("TELEGRAM_CHAT_ID", "").strip(),
+            ntfy_topic=os.getenv("NTFY_TOPIC", "").strip(),
+            ntfy_server_url=os.getenv("NTFY_SERVER_URL", "https://ntfy.sh").strip() or "https://ntfy.sh",
+            ntfy_min_grade=ntfy_grade,
+            pwa_url=os.getenv("PWA_URL", "").strip(),
             symbols=_parse_csv(os.getenv("SYMBOLS", ""), list(DEFAULT_SYMBOLS)),
             timeframes=valid_tfs,
             scan_interval_seconds=int(os.getenv("SCAN_INTERVAL_SECONDS", "60")),
             cooldown_minutes=int(os.getenv("COOLDOWN_MINUTES", "60")),
             save_charts_locally=_parse_bool(os.getenv("SAVE_CHARTS_LOCALLY", ""), True),
+            export_dashboard=_parse_bool(os.getenv("EXPORT_DASHBOARD", ""), True),
+            dashboard_min_grade=dash_grade,
+            telegram_min_grade=tg_grade,
             analysis=analysis,
         )

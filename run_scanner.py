@@ -14,6 +14,7 @@ from src.chart_generator import render_signal_chart
 from src.config import HTF_MAP, AnalysisConfig, BotConfig
 from src.deriv_client import DerivClient
 from src.models import Candle
+from src.ntfy_notifier import NtfyNotifier
 from src.scanner import MarketScanner
 from src.telegram_notifier import TelegramNotifier, format_signal_caption
 
@@ -195,6 +196,7 @@ async def _main() -> int:
     parser.add_argument("--demo", action="store_true", help="Genera una alerta de ejemplo sin conexión y guarda el gráfico")
     parser.add_argument("--send-demo", action="store_true", help="Con --demo, además envía el ejemplo a tu Telegram")
     parser.add_argument("--test-telegram", action="store_true", help="Envía un mensaje de prueba a tu Telegram")
+    parser.add_argument("--test-ntfy", action="store_true", help="Envía una notificación push de prueba a ntfy en tu Android")
     parser.add_argument("--audit", action="store_true", help="Audita la precisión del algoritmo sobre historial real de Deriv")
     parser.add_argument("--audit-bars", type=int, default=450, help="Cantidad de velas por temporalidad para --audit (default: 450)")
     parser.add_argument("--min-confluences", type=int, default=None, help="Sobrescribe el mínimo de confluencias (ej. 2 o 3)")
@@ -214,6 +216,12 @@ async def _main() -> int:
         notifier = TelegramNotifier(config.telegram_bot_token, config.telegram_chat_id)
         await notifier.send_test_message()
         print("✅ Mensaje de prueba enviado correctamente a Telegram.")
+        return 0
+
+    if args.test_ntfy:
+        ntfy = NtfyNotifier(config.ntfy_topic, config.ntfy_server_url, config.pwa_url)
+        await ntfy.send_test_message()
+        print("✅ Notificación push enviada correctamente a ntfy.")
         return 0
 
     if args.demo:
