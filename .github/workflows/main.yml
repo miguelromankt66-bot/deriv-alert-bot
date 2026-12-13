@@ -6,10 +6,18 @@ on:
   workflow_dispatch:
     inputs:
       test_telegram:
-        description: "Enviar mensaje de prueba a Telegram antes de escanear"
+        description: "Enviar mensaje de prueba a Telegram"
         required: false
         default: false
         type: boolean
+      test_ntfy:
+        description: "Enviar notificación push de prueba a ntfy (Android)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
 
 concurrency:
   group: deriv-alert-scanner
@@ -41,7 +49,7 @@ jobs:
           restore-keys: |
             deriv-alert-state-
 
-      - name: Probar conexión a Telegram (opcional)
+      - name: Probar Telegram (opcional)
         if: ${{ inputs.test_telegram == true }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
@@ -49,20 +57,45 @@ jobs:
           MPLCONFIGDIR: /tmp/matplotlib
         run: python run_scanner.py --test-telegram
 
-      - name: Escanear Deriv (M15, M30, H1 con filtro H4)
+      - name: Probar ntfy Push Android (opcional)
+        if: ${{ inputs.test_ntfy == true }}
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          PWA_URL: https://miguelromankt66-bot.github.io/deriv-alert-bot/
+          MPLCONFIGDIR: /tmp/matplotlib
+        run: python run_scanner.py --test-ntfy
+
+      - name: Escanear Deriv y actualizar datos de la Web App (PWA)
         env:
           DERIV_WS_URL: wss://api.derivws.com/trading/v1/options/ws/public
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          NTFY_MIN_GRADE: "A+"
+          PWA_URL: https://miguelromankt66-bot.github.io/deriv-alert-bot/
           SYMBOLS: R_10,R_25,R_50,R_75,R_100,BOOM1000,BOOM500,BOOM300N,CRASH1000,CRASH500,CRASH300N
           TIMEFRAMES: M15,M30,H1
           MIN_CONFLUENCES: "2"
           MIN_QUALITY_SCORE: "82"
+          TELEGRAM_MIN_GRADE: "A+"
+          DASHBOARD_MIN_GRADE: "C"
           REQUIRE_CONFIRMATION: "true"
           REQUIRE_HTF_ALIGNMENT: "true"
           BOOM_CRASH_WITH_SPIKE_ONLY: "true"
           MIN_RR_RATIO: "1.6"
           COOLDOWN_MINUTES: "60"
           SAVE_CHARTS_LOCALLY: "false"
+          EXPORT_DASHBOARD: "true"
           MPLCONFIGDIR: /tmp/matplotlib
         run: python run_scanner.py --once
+
+      - name: Publicar datos actualizados en GitHub Pages (docs/)
+        run: |
+          git config user.name "astrotrading-bot"
+          git config user.email "astrotrading-bot@users.noreply.github.com"
+          git add -A docs/data docs/charts
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(pwa): actualizar radar y alertas"
+            git pull --rebase --autostash origin main
+            git push origin main
+          fi
