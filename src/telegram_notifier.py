@@ -28,6 +28,8 @@ PROFILE_LABELS = {
     "VOLATILITY": "📈 Volatility",
     "BOOM": "⚡ Boom (a favor del spike)",
     "CRASH": "⚡ Crash (a favor del spike)",
+    "JUMP": "🦘 Jump (saltos simétricos)",
+    "STEP": "🪜 Step Index",
 }
 
 

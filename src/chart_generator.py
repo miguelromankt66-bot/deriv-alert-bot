@@ -11,6 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle
 
+from src.analysis.swings import compute_ema
 from src.models import ConfluenceSignal
 
 
@@ -37,22 +38,34 @@ def render_signal_chart(
     fig.patch.set_facecolor(bg_color)
     ax.set_facecolor(panel_color)
 
-    # 1. Soportes y Resistencias
+    # Precalcular límites verticales para recortar etiquetas fuera de pantalla
+    lows = [c.low for c in view] + [plan.stop_loss, plan.take_profit_1]
+    highs = [c.high for c in view] + [plan.stop_loss, plan.take_profit_1]
+    price_span = max(highs) - min(lows)
+    margin = price_span * 0.10 if price_span > 0 else 1.0
+    y_min = min(lows) - margin
+    y_max = max(highs) + margin
+
+    # 1. Soportes y Resistencias (solo etiquetas dentro del rango visible)
     for zone in snap.sr_zones:
+        if zone.high < y_min or zone.low > y_max:
+            continue
         color = "#26a69a" if zone.role == "SUPPORT" else "#ef5350"
         ax.axhspan(zone.low, zone.high, color=color, alpha=0.11, zorder=1)
         prefix = "S" if zone.role == "SUPPORT" else "R"
         flip = " Flip" if zone.is_role_reversal else ""
-        ax.text(
-            n + 5.6,
-            zone.mid,
-            f" {prefix}{flip} ({zone.touches})",
-            color=color,
-            fontsize=7.5,
-            va="center",
-            ha="left",
-            alpha=0.88,
-        )
+        if y_min <= zone.mid <= y_max:
+            ax.text(
+                n + 5.6,
+                zone.mid,
+                f" {prefix}{flip} ({zone.touches})",
+                color=color,
+                fontsize=7.5,
+                va="center",
+                ha="left",
+                alpha=0.88,
+                clip_on=True,
+            )
 
     # 2. Order Blocks activos
     for ob in snap.order_blocks:
@@ -208,6 +221,15 @@ def render_signal_chart(
         zorder=8,
     )
 
+    # 5b. EMA 21 (cian) y EMA 55 (gris suave) para ver la tendencia real al instante
+    all_closes = [c.close for c in candles]
+    if len(all_closes) >= 25:
+        ema21_view = compute_ema(all_closes, 21)[offset:]
+        ax.plot(range(n), ema21_view, color="#38bdf8", linewidth=1.25, alpha=0.85, zorder=5, label="EMA 21")
+    if len(all_closes) >= 55:
+        ema55_view = compute_ema(all_closes, 55)[offset:]
+        ax.plot(range(n), ema55_view, color="#cbd5e1", linewidth=1.1, linestyle="-", alpha=0.55, zorder=4, label="EMA 55")
+
     # 6. Velas OHLC
     candle_width = 0.62
     for idx, c in enumerate(view):
@@ -231,11 +253,7 @@ def render_signal_chart(
     ax.axhline(plan.entry, color="#f8fafc", linestyle=":", linewidth=1.0, alpha=0.75, zorder=7)
 
     # Límites verticales incluyendo velas + SL + TP1
-    lows = [c.low for c in view] + [plan.stop_loss, plan.take_profit_1]
-    highs = [c.high for c in view] + [plan.stop_loss, plan.take_profit_1]
-    price_span = max(highs) - min(lows)
-    margin = price_span * 0.10 if price_span > 0 else 1.0
-    ax.set_ylim(min(lows) - margin, max(highs) + margin)
+    ax.set_ylim(y_min, y_max)
     ax.set_xlim(-1, n + 10.5)
 
     step = max(1, n // 7)

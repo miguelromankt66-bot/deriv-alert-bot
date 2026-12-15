@@ -9,7 +9,7 @@ from typing import Literal
 Direction = Literal["BUY", "SELL"]
 TrendBias = Literal["BULLISH", "BEARISH", "NEUTRAL"]
 Grade = Literal["A+", "A", "B", "C"]
-SymbolProfile = Literal["VOLATILITY", "BOOM", "CRASH"]
+SymbolProfile = Literal["VOLATILITY", "BOOM", "CRASH", "JUMP", "STEP"]
 
 GRADE_RANK: dict[str, int] = {"C": 0, "B": 1, "A": 2, "A+": 3}
 

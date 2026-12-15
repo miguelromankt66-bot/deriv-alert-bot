@@ -7,7 +7,14 @@ from src.analysis.fibonacci import detect_fibonacci
 from src.analysis.fvg import check_fvg_confluence, detect_fvgs
 from src.analysis.order_blocks import check_ob_confluence, detect_order_blocks
 from src.analysis.support_resistance import check_sr_confluence, detect_sr_zones
-from src.analysis.swings import compute_atr, compute_rsi, determine_trend_bias, detect_swings
+from src.analysis.swings import (
+    compute_atr,
+    compute_ema,
+    compute_rsi,
+    detect_short_term_regime,
+    determine_trend_bias,
+    detect_swings,
+)
 from src.analysis.trendlines import check_trendline_confluence, detect_trendlines
 from src.config import AnalysisConfig, get_symbol_profile
 from src.models import (
@@ -91,14 +98,20 @@ def _build_trade_plan(
         if risk > cfg.max_sl_atr * atr:
             return None, f"Entrada extendida (SL a {risk / atr:.1f}x ATR > {cfg.max_sl_atr:.1f}x)"
 
-        obstacles = sorted(
+        # Obstáculos por encima: resistencias mayores Y Order Blocks bajistas frescos (oferta institucional)
+        sr_walls = [
             z.low for z in sr_zones if z.role == "RESISTANCE" and z.low > entry + 0.35 * atr
-        )
+        ]
+        ob_walls = [
+            ob.low for ob in order_blocks if ob.direction == "SELL" and ob.low > entry + 0.30 * atr
+        ]
+        obstacles = sorted(sr_walls + ob_walls)
         nearest_wall = obstacles[0] if obstacles else None
         if nearest_wall is not None:
             room_rr = (nearest_wall - entry) / risk
             if room_rr < min_rr:
-                return None, f"Resistencia muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
+                wall_kind = "Order Block bajista" if nearest_wall in ob_walls else "Resistencia"
+                return None, f"{wall_kind} muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
 
         target_candidates: list[float] = []
         if nearest_wall is not None:
@@ -149,15 +162,19 @@ def _build_trade_plan(
     if risk > cfg.max_sl_atr * atr:
         return None, f"Entrada extendida (SL a {risk / atr:.1f}x ATR > {cfg.max_sl_atr:.1f}x)"
 
-    obstacles = sorted(
-        (z.high for z in sr_zones if z.role == "SUPPORT" and z.high < entry - 0.35 * atr),
-        reverse=True,
-    )
+    sr_walls = [
+        z.high for z in sr_zones if z.role == "SUPPORT" and z.high < entry - 0.35 * atr
+    ]
+    ob_walls = [
+        ob.high for ob in order_blocks if ob.direction == "BUY" and ob.high < entry - 0.30 * atr
+    ]
+    obstacles = sorted(sr_walls + ob_walls, reverse=True)
     nearest_wall = obstacles[0] if obstacles else None
     if nearest_wall is not None:
         room_rr = (entry - nearest_wall) / risk
         if room_rr < min_rr:
-            return None, f"Soporte muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
+            wall_kind = "Order Block alcista" if nearest_wall in ob_walls else "Soporte"
+            return None, f"{wall_kind} muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
 
     target_candidates = []
     if nearest_wall is not None:
@@ -412,6 +429,57 @@ def analyze_market(
                 return snapshot, None
             grade_cap = _cap_grade(grade_cap, "B")
             penalty += 10
+            risk_notes.append(reason)
+
+    # --- Filtro B1b: Boom/Crash en M15 tiene demasiado ruido de spikes (preferir M30/H1) ---
+    if profile in ("BOOM", "CRASH") and timeframe == "M15":
+        reason = "Boom/Crash en M15 tiene alto ruido (preferir M30 o H1)"
+        if strict_a_plus or effective_min_grade in ("A", "B"):
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        grade_cap = _cap_grade(grade_cap, "C")
+        penalty += 18
+        risk_notes.append(reason)
+
+    # --- Filtro B2: Tendencia activa inmediata (CHoCH / EMA 9-21) ---
+    # Bloquea comprar cuando el gráfico visible viene cayendo con EMA9 < EMA21 y EMA21 cayendo (o viceversa)
+    short_regime, short_reason = detect_short_term_regime(eval_candles, swings)
+    short_opposed = (chosen_dir == "BUY" and short_regime == "BEARISH") or (
+        chosen_dir == "SELL" and short_regime == "BULLISH"
+    )
+    if short_opposed:
+        reason = short_reason or f"Contra tendencia activa ({short_regime})"
+        if strict_a_plus or effective_min_grade in ("A", "B"):
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        grade_cap = _cap_grade(grade_cap, "C")
+        penalty += 24
+        risk_notes.append(reason)
+
+    # --- Filtro B3: Anti-techo / Anti-piso (no comprar en el tope agotado de un rally ni vender en el fondo) ---
+    recent_50 = eval_candles[-50:] if len(eval_candles) >= 50 else eval_candles
+    r_high = max(c.high for c in recent_50)
+    r_low = min(c.low for c in recent_50)
+    r_span = r_high - r_low
+    if r_span > 2.5 * atr:
+        pos_in_range = (eval_candles[-1].close - r_low) / r_span
+        closes_all = [c.close for c in eval_candles]
+        ema21_now = compute_ema(closes_all, 21)[-1]
+        if chosen_dir == "BUY" and pos_in_range > 0.85 and (eval_candles[-1].close - ema21_now) > 1.2 * atr:
+            reason = f"Comprando demasiado arriba en el rango ({pos_in_range * 100:.0f}%, zona Premium)"
+            if strict_a_plus or effective_min_grade == "A":
+                snapshot.rejection_reason = reason
+                return snapshot, None
+            grade_cap = _cap_grade(grade_cap, "B")
+            penalty += 14
+            risk_notes.append(reason)
+        if chosen_dir == "SELL" and pos_in_range < 0.15 and (ema21_now - eval_candles[-1].close) > 1.2 * atr:
+            reason = f"Vendiendo demasiado abajo en el rango ({pos_in_range * 100:.0f}%, zona Discount)"
+            if strict_a_plus or effective_min_grade == "A":
+                snapshot.rejection_reason = reason
+                return snapshot, None
+            grade_cap = _cap_grade(grade_cap, "B")
+            penalty += 14
             risk_notes.append(reason)
 
     # --- Filtro C: Momentum RSI ---

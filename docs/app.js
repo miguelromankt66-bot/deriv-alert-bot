@@ -41,10 +41,29 @@ const MIN_LOT_BY_SYMBOL = {
   R_50: 4.0,
   R_75: 0.001,
   R_100: 0.5,
+  "1HZ10V": 0.5,
+  "1HZ25V": 0.005,
+  "1HZ50V": 0.005,
+  "1HZ75V": 0.05,
+  "1HZ100V": 0.2,
+  JD10: 0.01,
+  JD25: 0.01,
+  JD50: 0.01,
+  JD75: 0.01,
+  JD100: 0.01,
+  stpRNG: 0.1,
+  stpRNG2: 0.1,
+  stpRNG3: 0.1,
+  stpRNG4: 0.1,
+  stpRNG5: 0.1,
   BOOM1000: 0.2,
+  BOOM900: 0.2,
+  BOOM600: 0.2,
   BOOM500: 0.2,
   BOOM300N: 1.0,
   CRASH1000: 0.2,
+  CRASH900: 0.2,
+  CRASH600: 0.2,
   CRASH500: 0.2,
   CRASH300N: 0.5,
 };
@@ -389,6 +408,10 @@ function renderRadar(items) {
     );
   } else if (currentFilter === "VOLATILITY") {
     filtered = items.filter((item) => item.profile === "VOLATILITY");
+  } else if (currentFilter === "STEP") {
+    filtered = items.filter((item) => item.profile === "STEP");
+  } else if (currentFilter === "JUMP") {
+    filtered = items.filter((item) => item.profile === "JUMP");
   } else if (currentFilter === "BOOM_CRASH") {
     filtered = items.filter((item) => item.profile === "BOOM" || item.profile === "CRASH");
   }
@@ -414,6 +437,10 @@ function renderRadar(items) {
       ? `<span class="pill pill-emerald">⚡ Boom (BUY)</span>`
       : item.profile === "CRASH"
       ? `<span class="pill pill-rose">⚡ Crash (SELL)</span>`
+      : item.profile === "STEP"
+      ? `<span class="pill pill-cyan">🪜 Step</span>`
+      : item.profile === "JUMP"
+      ? `<span class="pill pill-amber">🦘 Jump</span>`
       : `<span class="pill pill-cyan">📈 Volatility</span>`;
 
     const tfHtml = visibleTfs.map((tf) => {

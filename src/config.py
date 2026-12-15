@@ -19,10 +19,23 @@ SYMBOL_LABELS: dict[str, str] = {
     "R_75": "Volatility 75",
     "R_100": "Volatility 100",
     "1HZ10V": "Volatility 10 (1s)",
+    "1HZ15V": "Volatility 15 (1s)",
     "1HZ25V": "Volatility 25 (1s)",
+    "1HZ30V": "Volatility 30 (1s)",
     "1HZ50V": "Volatility 50 (1s)",
     "1HZ75V": "Volatility 75 (1s)",
+    "1HZ90V": "Volatility 90 (1s)",
     "1HZ100V": "Volatility 100 (1s)",
+    "JD10": "Jump 10",
+    "JD25": "Jump 25",
+    "JD50": "Jump 50",
+    "JD75": "Jump 75",
+    "JD100": "Jump 100",
+    "stpRNG": "Step Index 100",
+    "stpRNG2": "Step Index 200",
+    "stpRNG3": "Step Index 300",
+    "stpRNG4": "Step Index 400",
+    "stpRNG5": "Step Index 500",
     "BOOM1000": "Boom 1000",
     "BOOM900": "Boom 900",
     "BOOM600": "Boom 600",
@@ -35,16 +48,30 @@ SYMBOL_LABELS: dict[str, str] = {
     "CRASH300N": "Crash 300",
 }
 
+_CANONICAL_SYMBOLS: dict[str, str] = {k.upper(): k for k in SYMBOL_LABELS}
+
 DEFAULT_SYMBOLS: list[str] = [
     "R_10",
     "R_25",
     "R_50",
     "R_75",
     "R_100",
+    "1HZ10V",
+    "1HZ25V",
+    "1HZ50V",
+    "1HZ75V",
+    "1HZ100V",
+    "JD25",
+    "JD75",
+    "stpRNG2",
+    "stpRNG5",
     "BOOM1000",
+    "BOOM900",
     "BOOM500",
     "BOOM300N",
     "CRASH1000",
+    "CRASH900",
+    "CRASH600",
     "CRASH500",
     "CRASH300N",
 ]
@@ -73,11 +100,26 @@ def get_symbol_profile(symbol: str) -> SymbolProfile:
         return "BOOM"
     if s.startswith("CRASH"):
         return "CRASH"
+    if s.startswith("JD"):
+        return "JUMP"
+    if s.startswith("STPRNG"):
+        return "STEP"
     return "VOLATILITY"
 
 
 def _parse_csv(value: str, default: list[str]) -> list[str]:
     items = [item.strip().upper() for item in value.split(",") if item.strip()]
+    return items if items else default
+
+
+def _parse_symbols_csv(value: str, default: list[str]) -> list[str]:
+    """Respeta la capitalización exacta de Deriv (ej. stpRNG2, stpRNG5) incluso si se escribe en mayúsculas."""
+    items: list[str] = []
+    for raw in value.split(","):
+        cleaned = raw.strip()
+        if not cleaned:
+            continue
+        items.append(_CANONICAL_SYMBOLS.get(cleaned.upper(), cleaned))
     return items if items else default
 
 
@@ -217,7 +259,7 @@ class BotConfig:
             ntfy_server_url=os.getenv("NTFY_SERVER_URL", "https://ntfy.sh").strip() or "https://ntfy.sh",
             ntfy_min_grade=ntfy_grade,
             pwa_url=os.getenv("PWA_URL", "").strip(),
-            symbols=_parse_csv(os.getenv("SYMBOLS", ""), list(DEFAULT_SYMBOLS)),
+            symbols=_parse_symbols_csv(os.getenv("SYMBOLS", ""), list(DEFAULT_SYMBOLS)),
             timeframes=valid_tfs,
             scan_interval_seconds=int(os.getenv("SCAN_INTERVAL_SECONDS", "60")),
             cooldown_minutes=int(os.getenv("COOLDOWN_MINUTES", "60")),

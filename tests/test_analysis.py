@@ -385,3 +385,47 @@ def test_ntfy_payload_headers_are_ascii_and_include_click_url() -> None:
     assert headers["Title"].isascii()
     assert "Boom 500" in headers["Title"]
     assert "Entrada:" in body
+
+
+def test_short_term_bearish_regime_blocks_countertrend_buy() -> None:
+    # Simula un rally grande seguido de 14 velas cayendo (como el caso Boom 500 M30)
+    candles = _candles_from_waypoints(
+        [(0, 100), (15, 118), (25, 112), (40, 132), (48, 127), (54, 129), (66, 119.5)],
+        wick=0.35,
+    )
+    # Pin bar alcista aislado en plena caída debajo de EMA 21 cayendo
+    candles[-1] = Candle(epoch=candles[-1].epoch, open=120.0, high=120.6, low=117.6, close=120.4)
+    from src.analysis.swings import detect_short_term_regime
+
+    swings = detect_swings(candles, left=4, right=4)
+    regime, reason = detect_short_term_regime(candles, swings)
+    assert regime == "BEARISH"
+    assert reason is not None
+
+    cfg = AnalysisConfig(use_closed_candle=False, min_confluences=2)
+    snap, sig = analyze_market(
+        symbol="BOOM500",
+        symbol_name="Boom 500",
+        timeframe="M30",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H4",
+        htf_bias="BULLISH",
+        min_grade="A+",
+    )
+    assert sig is None
+
+
+def test_step_index_symbol_parsing_preserves_deriv_case_and_profile() -> None:
+    from src.config import DEFAULT_SYMBOLS, _parse_symbols_csv, get_symbol_profile
+
+    assert len(DEFAULT_SYMBOLS) == 23
+    for expected in ("stpRNG2", "stpRNG5", "BOOM900", "CRASH600", "CRASH900"):
+        assert expected in DEFAULT_SYMBOLS
+
+    parsed = _parse_symbols_csv("STPRNG2, stpRNG5, crash600, BOOM900", [])
+    assert parsed == ["stpRNG2", "stpRNG5", "CRASH600", "BOOM900"]
+    assert get_symbol_profile("stpRNG2") == "STEP"
+    assert get_symbol_profile("stpRNG5") == "STEP"
+    assert get_symbol_profile("CRASH600") == "CRASH"
+    assert get_symbol_profile("BOOM900") == "BOOM"

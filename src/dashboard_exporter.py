@@ -141,7 +141,7 @@ def export_dashboard(
 
     payload = {
         "app_name": "Astrotrading",
-        "model_version": "v4.5 (A+ / A / B / C)",
+        "model_version": "v5 (Anti-Contratendencia)",
         "updated_at_utc": datetime.now(tz=timezone.utc).isoformat(),
         "scan_interval_minutes": scan_interval_minutes,
         "summary": {
