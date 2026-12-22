@@ -166,6 +166,7 @@ class AnalysisSnapshot:
     sell_hits: list[ConfluenceHit] = field(default_factory=list)
     buy_confirmation: CandleConfirmation | None = None
     sell_confirmation: CandleConfirmation | None = None
+    ema200_values: list[float] = field(default_factory=list)
     rejection_reason: str | None = None
 
 

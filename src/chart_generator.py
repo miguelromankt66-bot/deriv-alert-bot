@@ -221,7 +221,7 @@ def render_signal_chart(
         zorder=8,
     )
 
-    # 5b. EMA 21 (cian) y EMA 55 (gris suave) para ver la tendencia real al instante
+    # 5b. EMA 21 (cian), EMA 55 (gris suave) y EMA 200 (dorada macro) para ver la tendencia real al instante
     all_closes = [c.close for c in candles]
     if len(all_closes) >= 25:
         ema21_view = compute_ema(all_closes, 21)[offset:]
@@ -229,6 +229,10 @@ def render_signal_chart(
     if len(all_closes) >= 55:
         ema55_view = compute_ema(all_closes, 55)[offset:]
         ax.plot(range(n), ema55_view, color="#cbd5e1", linewidth=1.1, linestyle="-", alpha=0.55, zorder=4, label="EMA 55")
+    if len(snap.ema200_values) == total:
+        ema200_view = snap.ema200_values[offset:]
+        if any(y_min <= v <= y_max for v in ema200_view):
+            ax.plot(range(n), ema200_view, color="#f59e0b", linewidth=1.2, linestyle="--", alpha=0.65, zorder=3, label="EMA 200")
 
     # 6. Velas OHLC
     candle_width = 0.62

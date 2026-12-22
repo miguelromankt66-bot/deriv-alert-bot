@@ -35,6 +35,32 @@ def compute_atr(candles: list[Candle], period: int = 14) -> float:
     return atr if atr > 0 else 1e-6
 
 
+def compute_atr_ratio(
+    candles: list[Candle],
+    period: int = 14,
+    avg_window: int = 20,
+) -> float:
+    """Compara el ATR actual con su media reciente para detectar mercados dormidos (<0.85)."""
+    if len(candles) < period + avg_window + 2:
+        return 1.0
+
+    trs: list[float] = []
+    for i in range(1, len(candles)):
+        pc = candles[i - 1].close
+        c = candles[i]
+        trs.append(max(c.high - c.low, abs(c.high - pc), abs(c.low - pc)))
+
+    # Media móvil simple de True Range en las últimas `avg_window` barras
+    end_idx = len(trs)
+    cur_atr = sum(trs[end_idx - period : end_idx]) / period
+    hist_sum = 0.0
+    for k in range(avg_window):
+        e = end_idx - k
+        hist_sum += sum(trs[e - period : e]) / period
+    mean_atr = hist_sum / avg_window
+    return (cur_atr / mean_atr) if mean_atr > 1e-12 else 1.0
+
+
 def compute_ema(values: list[float], period: int) -> list[float]:
     """Calcula una Media Móvil Exponencial (EMA)."""
     if not values:

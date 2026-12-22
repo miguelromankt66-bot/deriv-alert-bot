@@ -1,4 +1,4 @@
-"""Motor integrador v4.5: Perfiles Volatility/Boom/Crash + 4 niveles de riesgo (A+, A, B, C)."""
+"""Motor integrador v6: Precisión TP1 1:1.4 + EMA 200 + Volatilidad Viva + Impulso M15."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from src.analysis.order_blocks import check_ob_confluence, detect_order_blocks
 from src.analysis.support_resistance import check_sr_confluence, detect_sr_zones
 from src.analysis.swings import (
     compute_atr,
+    compute_atr_ratio,
     compute_ema,
     compute_rsi,
     detect_short_term_regime,
@@ -76,10 +77,11 @@ def _build_trade_plan(
     swings: list[SwingPoint],
     cfg: AnalysisConfig,
     min_rr_override: float | None = None,
-) -> tuple[TradePlan | None, str | None]:
-    """Calcula SL/TP orientativos y verifica que haya espacio libre para R:R mínimo."""
-    _ = fvgs
-    min_rr = min_rr_override if min_rr_override is not None else cfg.min_rr_ratio
+) -> tuple[TradePlan | None, float, str | None]:
+    """Calcula SL estructural, verifica espacio libre (min_rr) y calibra TP1 óptimo (v6: 1:1.4)."""
+    _ = (fvgs, fib_setup, swings)
+    min_room_rr = min_rr_override if min_rr_override is not None else cfg.min_rr_ratio
+    tp1_target_rr = min(min_room_rr, cfg.tp1_max_rr)
     entry = candles[-1].close
     recent_bars = candles[-3:]
 
@@ -96,7 +98,7 @@ def _build_trade_plan(
             raw_sl = entry - cfg.min_sl_atr * atr
             risk = entry - raw_sl
         if risk > cfg.max_sl_atr * atr:
-            return None, f"Entrada extendida (SL a {risk / atr:.1f}x ATR > {cfg.max_sl_atr:.1f}x)"
+            return None, 0.0, f"Entrada extendida (SL a {risk / atr:.1f}x ATR > {cfg.max_sl_atr:.1f}x)"
 
         # Obstáculos por encima: resistencias mayores Y Order Blocks bajistas frescos (oferta institucional)
         sr_walls = [
@@ -107,35 +109,23 @@ def _build_trade_plan(
         ]
         obstacles = sorted(sr_walls + ob_walls)
         nearest_wall = obstacles[0] if obstacles else None
+        available_room_rr = 3.0
         if nearest_wall is not None:
-            room_rr = (nearest_wall - entry) / risk
-            if room_rr < min_rr:
+            available_room_rr = (nearest_wall - entry) / risk
+            if available_room_rr < min_room_rr:
                 wall_kind = "Order Block bajista" if nearest_wall in ob_walls else "Resistencia"
-                return None, f"{wall_kind} muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
+                return None, available_room_rr, f"{wall_kind} muy cerca en {nearest_wall:.2f} (R:R {available_room_rr:.2f} < {min_room_rr:.1f})"
 
-        target_candidates: list[float] = []
+        tp1 = entry + tp1_target_rr * risk
         if nearest_wall is not None:
-            target_candidates.append(nearest_wall - 0.15 * atr)
-        if fib_setup is not None and fib_setup.direction == "BUY" and fib_setup.end_price > entry + min_rr * risk:
-            target_candidates.append(fib_setup.end_price)
-        for sp in reversed(swings):
-            if sp.kind == "HIGH" and sp.price > entry + min_rr * risk:
-                target_candidates.append(sp.price)
-                break
-
-        default_tp1 = entry + max(1.8, min_rr) * risk
-        if target_candidates:
-            valid = [t for t in target_candidates if (t - entry) / risk >= min_rr]
-            tp1 = min(valid) if valid else default_tp1
-            tp1 = min(tp1, entry + cfg.tp1_max_rr * risk)
-        else:
-            tp1 = min(default_tp1, entry + cfg.tp1_max_rr * risk)
+            tp1 = min(tp1, nearest_wall - 0.15 * atr)
 
         rr = round((tp1 - entry) / risk, 2)
-        if rr < min_rr:
-            return None, f"R:R insuficiente ({rr:.2f} < {min_rr:.1f})"
+        if rr < min(min_room_rr, cfg.tp1_max_rr) - 0.05:
+            return None, available_room_rr, f"R:R insuficiente ({rr:.2f} < {tp1_target_rr:.1f})"
 
-        tp2 = max(tp1 + 1.0 * risk, entry + 3.2 * risk)
+        tp2_rr = max(cfg.tp2_target_rr, rr + 0.8)
+        tp2 = entry + tp2_rr * risk
         return (
             TradePlan(
                 entry=round(entry, 4),
@@ -144,6 +134,7 @@ def _build_trade_plan(
                 take_profit_2=round(tp2, 4),
                 risk_reward=rr,
             ),
+            available_room_rr,
             None,
         )
 
@@ -160,7 +151,7 @@ def _build_trade_plan(
         raw_sl = entry + cfg.min_sl_atr * atr
         risk = raw_sl - entry
     if risk > cfg.max_sl_atr * atr:
-        return None, f"Entrada extendida (SL a {risk / atr:.1f}x ATR > {cfg.max_sl_atr:.1f}x)"
+        return None, 0.0, f"Entrada extendida (SL a {risk / atr:.1f}x ATR > {cfg.max_sl_atr:.1f}x)"
 
     sr_walls = [
         z.high for z in sr_zones if z.role == "SUPPORT" and z.high < entry - 0.35 * atr
@@ -170,35 +161,23 @@ def _build_trade_plan(
     ]
     obstacles = sorted(sr_walls + ob_walls, reverse=True)
     nearest_wall = obstacles[0] if obstacles else None
+    available_room_rr = 3.0
     if nearest_wall is not None:
-        room_rr = (entry - nearest_wall) / risk
-        if room_rr < min_rr:
+        available_room_rr = (entry - nearest_wall) / risk
+        if available_room_rr < min_room_rr:
             wall_kind = "Order Block alcista" if nearest_wall in ob_walls else "Soporte"
-            return None, f"{wall_kind} muy cerca en {nearest_wall:.2f} (R:R {room_rr:.2f} < {min_rr:.1f})"
+            return None, available_room_rr, f"{wall_kind} muy cerca en {nearest_wall:.2f} (R:R {available_room_rr:.2f} < {min_room_rr:.1f})"
 
-    target_candidates = []
+    tp1 = entry - tp1_target_rr * risk
     if nearest_wall is not None:
-        target_candidates.append(nearest_wall + 0.15 * atr)
-    if fib_setup is not None and fib_setup.direction == "SELL" and fib_setup.end_price < entry - min_rr * risk:
-        target_candidates.append(fib_setup.end_price)
-    for sp in reversed(swings):
-        if sp.kind == "LOW" and sp.price < entry - min_rr * risk:
-            target_candidates.append(sp.price)
-            break
-
-    default_tp1 = entry - max(1.8, min_rr) * risk
-    if target_candidates:
-        valid = [t for t in target_candidates if (entry - t) / risk >= min_rr]
-        tp1 = max(valid) if valid else default_tp1
-        tp1 = max(tp1, entry - cfg.tp1_max_rr * risk)
-    else:
-        tp1 = max(default_tp1, entry - cfg.tp1_max_rr * risk)
+        tp1 = max(tp1, nearest_wall + 0.15 * atr)
 
     rr = round((entry - tp1) / risk, 2)
-    if rr < min_rr:
-        return None, f"R:R insuficiente ({rr:.2f} < {min_rr:.1f})"
+    if rr < min(min_room_rr, cfg.tp1_max_rr) - 0.05:
+        return None, available_room_rr, f"R:R insuficiente ({rr:.2f} < {tp1_target_rr:.1f})"
 
-    tp2 = min(tp1 - 1.0 * risk, entry - 3.2 * risk)
+    tp2_rr = max(cfg.tp2_target_rr, rr + 0.8)
+    tp2 = entry - tp2_rr * risk
     return (
         TradePlan(
             entry=round(entry, 4),
@@ -207,6 +186,7 @@ def _build_trade_plan(
             take_profit_2=round(tp2, 4),
             risk_reward=rr,
         ),
+        available_room_rr,
         None,
     )
 
@@ -220,15 +200,20 @@ def _compute_quality_grade(
     plan: TradePlan,
     grade_cap: Grade,
     penalty: int = 0,
+    available_room_rr: float = 2.2,
+    m15_impulse_boost: bool = False,
 ) -> tuple[int, Grade]:
     score = sum(h.weight for h in hits)
     if (direction == "BUY" and htf_bias == "BULLISH") or (direction == "SELL" and htf_bias == "BEARISH"):
         score += 14
+    elif m15_impulse_boost:
+        # En M15 con H1 lateral pero tendencia local + EMA 200 alineadas
+        score += 10
     if (direction == "BUY" and trend_bias == "BULLISH") or (direction == "SELL" and trend_bias == "BEARISH"):
         score += 8
     if confirmation is not None:
         score += int(round(confirmation.strength * 14))
-    if plan.risk_reward >= 2.2:
+    if max(plan.risk_reward, available_room_rr) >= 2.2:
         score += 6
     score -= penalty
 
@@ -259,7 +244,9 @@ def analyze_market(
         raise ValueError(f"Se requieren al menos 30 velas para analizar {symbol} {timeframe}")
 
     profile = get_symbol_profile(symbol)
-    eval_candles = candles[:-1] if (cfg.use_closed_candle and len(candles) >= 35) else candles
+    full_eval_candles = candles[:-1] if (cfg.use_closed_candle and len(candles) >= 35) else candles
+    # Usar las últimas 120 velas para estructura fresca (S/R, OB, Fibo, TL) y todo el historial (260) para EMA 200
+    eval_candles = full_eval_candles[-120:] if len(full_eval_candles) > 120 else full_eval_candles
 
     atr = compute_atr(eval_candles, period=cfg.atr_period)
     swings = detect_swings(eval_candles, left=cfg.swing_left, right=cfg.swing_right)
@@ -336,6 +323,11 @@ def analyze_market(
         elif profile == "CRASH":
             buy_hits = []
 
+    closes_macro = [c.close for c in full_eval_candles]
+    ema200_checked = len(full_eval_candles) >= 120
+    ema200_full = compute_ema(closes_macro, 200) if ema200_checked else []
+    ema200_aligned_view = ema200_full[-len(eval_candles) :] if ema200_full else []
+
     snapshot = AnalysisSnapshot(
         symbol=symbol,
         symbol_name=symbol_name,
@@ -356,6 +348,7 @@ def analyze_market(
         sell_hits=sell_hits,
         buy_confirmation=buy_conf,
         sell_confirmation=sell_conf,
+        ema200_values=ema200_aligned_view,
     )
 
     # --- Filtro A: Mínimo de confluencias y empates ---
@@ -394,6 +387,14 @@ def analyze_market(
         chosen_dir == "SELL" and trend_bias == "BULLISH"
     )
 
+    ema200_now = ema200_full[-1] if ema200_checked else eval_candles[-1].close
+    ema200_aligned = (
+        (eval_candles[-1].close > ema200_now)
+        if chosen_dir == "BUY"
+        else (eval_candles[-1].close < ema200_now)
+    ) if ema200_checked else True
+    m15_impulse_boost = False
+
     if cfg.require_htf_alignment:
         if htf_opposed:
             reason = f"Contra tendencia HTF ({htf_timeframe or timeframe} {'bajista' if effective_htf_bias == 'BEARISH' else 'alcista'})"
@@ -415,13 +416,22 @@ def analyze_market(
             risk_notes.append(reason)
 
         if cfg.require_directional_htf_intraday and timeframe in ("M15", "M30") and effective_htf_bias == "NEUTRAL":
-            reason = f"En {timeframe} la tendencia mayor está lateral"
-            if strict_a_plus:
-                snapshot.rejection_reason = f"En {timeframe} se requiere tendencia HTF clara (actual: lateral)"
-                return snapshot, None
-            grade_cap = _cap_grade(grade_cap, "A")
-            penalty += 8
-            risk_notes.append(reason)
+            # Impulso M15 v6: permitir M15 A+ si la tendencia local + EMA 200 están alineadas
+            if (
+                timeframe == "M15"
+                and cfg.allow_m15_local_ema200_impulse
+                and local_aligned
+                and ema200_aligned
+            ):
+                m15_impulse_boost = True
+            else:
+                reason = f"En {timeframe} la tendencia mayor está lateral"
+                if strict_a_plus:
+                    snapshot.rejection_reason = f"En {timeframe} se requiere tendencia HTF clara (actual: lateral)"
+                    return snapshot, None
+                grade_cap = _cap_grade(grade_cap, "A")
+                penalty += 8
+                risk_notes.append(reason)
         elif effective_htf_bias == "NEUTRAL" and len(chosen_hits) < 3 and not local_aligned:
             reason = "HTF lateral sin tendencia local clara"
             if strict_a_plus:
@@ -430,6 +440,39 @@ def analyze_market(
             grade_cap = _cap_grade(grade_cap, "B")
             penalty += 10
             risk_notes.append(reason)
+
+    # --- Filtro B4 (v6): Macro Tendencia EMA 200 ---
+    if cfg.require_ema200_alignment and ema200_checked and not ema200_aligned:
+        reason = "Contra tendencia macro EMA 200"
+        if strict_a_plus:
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        grade_cap = _cap_grade(grade_cap, "B")
+        penalty += 12
+        risk_notes.append(reason)
+
+    # --- Filtro B5 (v6): Volatilidad Viva (evitar mercado dormido/comprimido) ---
+    if len(eval_candles) >= cfg.atr_period + 22:
+        atr_ratio = compute_atr_ratio(eval_candles, period=cfg.atr_period, avg_window=20)
+        if atr_ratio < cfg.min_atr_ratio:
+            reason = f"Volatilidad dormida (ATR relativo {atr_ratio:.2f} < {cfg.min_atr_ratio:.2f})"
+            if strict_a_plus:
+                snapshot.rejection_reason = reason
+                return snapshot, None
+            grade_cap = _cap_grade(grade_cap, "B")
+            penalty += 12
+            risk_notes.append(reason)
+
+    # --- Filtro B6 (v6): Bloquear pareja débil Order Block + Trendline sola ---
+    hit_cats = {h.category for h in chosen_hits}
+    if cfg.block_ob_trendline_only and hit_cats == {"ORDER_BLOCK", "TRENDLINE"}:
+        reason = "Confluencia OB + Trendline sola sin S/R ni Fibonacci"
+        if strict_a_plus:
+            snapshot.rejection_reason = reason
+            return snapshot, None
+        grade_cap = _cap_grade(grade_cap, "B")
+        penalty += 14
+        risk_notes.append(reason)
 
     # --- Filtro B1b: Boom/Crash en M15 tiene demasiado ruido de spikes (preferir M30/H1) ---
     if profile in ("BOOM", "CRASH") and timeframe == "M15":
@@ -528,9 +571,9 @@ def analyze_market(
         penalty += 15
         risk_notes.append(reason)
 
-    # --- Filtro E: Plan de riesgo (SL estructural + espacio libre + R:R) ---
+    # --- Filtro E: Plan de riesgo (SL estructural + espacio libre + TP1 calibrado v6) ---
     rr_floor = cfg.min_rr_ratio if strict_a_plus else (1.5 if effective_min_grade == "A" else (1.35 if effective_min_grade == "B" else 1.2))
-    trade_plan, plan_err = _build_trade_plan(
+    trade_plan, available_room_rr, plan_err = _build_trade_plan(
         direction=chosen_dir,
         candles=eval_candles,
         atr=atr,
@@ -546,8 +589,9 @@ def analyze_market(
         snapshot.rejection_reason = plan_err
         return snapshot, None
 
-    if trade_plan.risk_reward < cfg.min_rr_ratio:
-        grade_cap = _cap_grade(grade_cap, "B" if trade_plan.risk_reward >= 1.35 else "C")
+    target_rr_floor = min(cfg.min_rr_ratio, cfg.tp1_max_rr)
+    if trade_plan.risk_reward < target_rr_floor - 0.05:
+        grade_cap = _cap_grade(grade_cap, "B" if trade_plan.risk_reward >= 1.25 else "C")
         risk_notes.append(f"R:R moderado (1:{trade_plan.risk_reward:.1f})")
 
     quality_score, grade = _compute_quality_grade(
@@ -559,6 +603,8 @@ def analyze_market(
         plan=trade_plan,
         grade_cap=grade_cap,
         penalty=penalty,
+        available_room_rr=available_room_rr,
+        m15_impulse_boost=m15_impulse_boost,
     )
 
     if quality_score < 40:

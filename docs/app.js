@@ -582,12 +582,12 @@ function renderAlerts(alerts, totalStored = 0) {
             <button class="copy-mini" data-copy="${fmtPrice(a.stop_loss)}" data-label="SL">Copiar</button>
           </div>
           <div class="level-box">
-            <div><span>TP1 (1:${a.risk_reward})</span><strong class="text-emerald">${fmtPrice(a.take_profit_1)}</strong></div>
+            <div><span>TP1 óptimo (1:${a.risk_reward})</span><strong class="text-emerald">${fmtPrice(a.take_profit_1)}</strong></div>
             <button class="copy-mini" data-copy="${fmtPrice(a.take_profit_1)}" data-label="TP1">Copiar</button>
           </div>
           <div class="level-box">
-            <div><span>🛡️ Breakeven 1:1</span><strong class="text-amber">${fmtPrice(a.breakeven_1r)}</strong></div>
-            <button class="copy-mini" data-copy="${fmtPrice(a.breakeven_1r)}" data-label="BE 1:1">Copiar</button>
+            <div><span>🎯 TP2 extendido</span><strong class="text-amber">${fmtPrice(a.take_profit_2)}</strong></div>
+            <button class="copy-mini" data-copy="${fmtPrice(a.take_profit_2)}" data-label="TP2">Copiar</button>
           </div>
         </div>
 

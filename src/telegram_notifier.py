@@ -68,7 +68,7 @@ def format_signal_caption(signal: ConfluenceSignal) -> str:
             f"  • Zona entrada: <code>{plan.entry:.2f}</code>",
             f"  • Invalidación (SL): <code>{plan.stop_loss:.2f}</code>",
             f"  • Objetivo TP1: <code>{plan.take_profit_1:.2f}</code> | TP2: <code>{plan.take_profit_2:.2f}</code>",
-            "🛡️ <i>Tip gestión: al alcanzar 1:1 protege SL a breakeven (riesgo máx. 1%).</i>",
+            "🎯 <i>Plan v6: TP1 calibrado en 1:1.4 para 1 sola posición; evita mover SL a breakeven demasiado pronto (riesgo máx. 1%).</i>",
             "",
             f"🕒 <i>Vela cerrada: {ts}</i>",
             "⚠️ <i>Solo alerta informativa. Valida siempre en MT5.</i>",

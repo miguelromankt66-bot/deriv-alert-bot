@@ -179,7 +179,7 @@ def test_htf_filter_blocks_counter_trend_and_approves_aligned(tmp_path) -> None:
     assert signal is not None
     assert signal.direction == "BUY"
     assert signal.grade in ("A+", "A")
-    assert signal.trade_plan.risk_reward >= cfg.min_rr_ratio
+    assert signal.trade_plan.risk_reward >= min(cfg.min_rr_ratio, cfg.tp1_max_rr) - 0.05
     assert signal.confirmation is not None
 
     caption = format_signal_caption(signal)
@@ -429,3 +429,60 @@ def test_step_index_symbol_parsing_preserves_deriv_case_and_profile() -> None:
     assert get_symbol_profile("stpRNG5") == "STEP"
     assert get_symbol_profile("CRASH600") == "CRASH"
     assert get_symbol_profile("BOOM900") == "BOOM"
+
+
+def test_v6_tp1_calibrated_and_atr_ratio_detects_sleeping_market() -> None:
+    from src.analysis.swings import compute_atr_ratio
+
+    # 1) TP1 calibrado v6 = 1:1.4 en setup alcista limpio
+    candles = _build_high_quality_bullish_setup()
+    cfg = AnalysisConfig(use_closed_candle=False, min_confluences=2)
+    _, sig = analyze_market(
+        symbol="R_75",
+        symbol_name="Volatility 75",
+        timeframe="H1",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H4",
+        htf_bias="BULLISH",
+    )
+    assert sig is not None
+    assert sig.grade == "A+"
+    assert abs(sig.trade_plan.risk_reward - 1.4) <= 0.05
+
+    # 2) compute_atr_ratio detecta compresión de volatilidad (< 0.85)
+    base_epoch = 1700000000
+    bars: list[Candle] = []
+    for i in range(45):
+        span = 4.0 if i < 30 else 0.6  # últimos 15 bares dormidos
+        bars.append(Candle(epoch=base_epoch + i * 900, open=100.0, high=100.0 + span, low=100.0 - span, close=100.0))
+    ratio = compute_atr_ratio(bars, period=14, avg_window=20)
+    assert ratio < 0.85
+
+
+def test_v6_m15_impulse_allows_neutral_htf_when_local_and_ema200_align() -> None:
+    # Construye 140 velas alcistas suaves terminando en el mismo setup de alta calidad
+    prefix = _candles_from_waypoints([(0, 80), (40, 92), (70, 99)], wick=0.4)
+    setup = _build_high_quality_bullish_setup()
+    # Ajustar epochs continuos
+    last_ep = prefix[-1].epoch
+    shifted = [
+        Candle(epoch=last_ep + (i + 1) * 900, open=c.open, high=c.high, low=c.low, close=c.close)
+        for i, c in enumerate(setup)
+    ]
+    full = prefix + shifted
+
+    cfg = AnalysisConfig(use_closed_candle=False, min_confluences=2)
+    _, sig = analyze_market(
+        symbol="R_75",
+        symbol_name="Volatility 75",
+        timeframe="M15",
+        candles=full,
+        config=cfg,
+        htf_timeframe="H1",
+        htf_bias="NEUTRAL",
+        min_grade="A+",
+    )
+    assert sig is not None
+    assert sig.grade == "A+"
+    assert abs(sig.trade_plan.risk_reward - 1.4) <= 0.05

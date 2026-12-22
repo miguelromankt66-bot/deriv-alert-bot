@@ -54,7 +54,7 @@ def audit_candles(
     htf_timeframe: str | None = None,
     htf_candles: list[Candle] | None = None,
     cfg: AnalysisConfig | None = None,
-    window_size: int = 120,
+    window_size: int = 210,
     max_hold_bars: int = 36,
     cooldown_bars: int = 6,
 ) -> AuditSummary:
@@ -66,12 +66,13 @@ def audit_candles(
     trades: list[AuditTrade] = []
     last_signal_bar = -999
     n = len(candles)
+    eff_window = min(window_size, max(35, n - 10))
 
-    for idx in range(window_size, n - 3):
+    for idx in range(eff_window, n - 3):
         if idx - last_signal_bar < cooldown_bars:
             continue
 
-        window = candles[idx - window_size : idx + 1]
+        window = candles[idx - eff_window : idx + 1]
         htf_bias: TrendBias = "NEUTRAL"
         if htf_candles and htf_timeframe:
             htf_bias = _htf_bias_at_epoch(htf_candles, window[-1].epoch, eval_cfg)

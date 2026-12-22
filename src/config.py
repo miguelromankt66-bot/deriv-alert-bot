@@ -185,13 +185,18 @@ class AnalysisConfig:
     rsi_period: int = 14
     rsi_buy_max: float = 64.0
     rsi_sell_min: float = 36.0
-    min_rr_ratio: float = 1.6
-    tp1_max_rr: float = 2.2
+    min_rr_ratio: float = 1.6  # Espacio estructural libre mínimo antes de obstáculo S/R u OB
+    tp1_max_rr: float = 1.4  # TP1 calibrado v6 (óptimo para 1 sola posición y cuenta pequeña)
+    tp2_target_rr: float = 2.2  # TP2 extendido de referencia
+    min_atr_ratio: float = 0.85  # Bloquea entradas en mercados dormidos/comprimidos
+    require_ema200_alignment: bool = True  # Alineación macro con EMA 200
+    block_ob_trendline_only: bool = True  # Bloquea pareja OB + Trendline sola en A+
+    allow_m15_local_ema200_impulse: bool = True  # Habilita M15 A+ si M15 local + EMA 200 alinean
     sl_buffer_atr: float = 0.35
     min_sl_atr: float = 0.95
     max_sl_atr: float = 2.80
 
-    candles_count: int = 220
+    candles_count: int = 260
 
 
 @dataclass
