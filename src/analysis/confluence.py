@@ -81,7 +81,7 @@ def _build_trade_plan(
     """Calcula SL estructural, verifica espacio libre (min_rr) y calibra TP1 óptimo (v6: 1:1.4)."""
     _ = (fvgs, fib_setup, swings)
     min_room_rr = min_rr_override if min_rr_override is not None else cfg.min_rr_ratio
-    tp1_target_rr = min(min_room_rr, cfg.tp1_max_rr)
+    tp1_target_rr = cfg.tp1_max_rr
     entry = candles[-1].close
     recent_bars = candles[-3:]
 
@@ -589,10 +589,9 @@ def analyze_market(
         snapshot.rejection_reason = plan_err
         return snapshot, None
 
-    target_rr_floor = min(cfg.min_rr_ratio, cfg.tp1_max_rr)
-    if trade_plan.risk_reward < target_rr_floor - 0.05:
-        grade_cap = _cap_grade(grade_cap, "B" if trade_plan.risk_reward >= 1.25 else "C")
-        risk_notes.append(f"R:R moderado (1:{trade_plan.risk_reward:.1f})")
+    if available_room_rr < cfg.min_rr_ratio - 0.05 or trade_plan.risk_reward < cfg.tp1_max_rr - 0.05:
+        grade_cap = _cap_grade(grade_cap, "B" if available_room_rr >= 1.35 else "C")
+        risk_notes.append(f"Espacio libre moderado (1:{min(available_room_rr, trade_plan.risk_reward):.2f})")
 
     quality_score, grade = _compute_quality_grade(
         direction=chosen_dir,

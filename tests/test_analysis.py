@@ -486,3 +486,35 @@ def test_v6_m15_impulse_allows_neutral_htf_when_local_and_ema200_align() -> None
     assert sig is not None
     assert sig.grade == "A+"
     assert abs(sig.trade_plan.risk_reward - 1.4) <= 0.05
+
+
+def test_scanner_min_grade_c_preserves_aplus_grade_and_tp1_14() -> None:
+    """Regresión crítica: scanner.py llama analyze_market(..., min_grade='C') y NO debe degradar setups A+."""
+    candles = _build_high_quality_bullish_setup()
+    cfg = AnalysisConfig(use_closed_candle=False, min_confluences=2)
+
+    _, sig_strict = analyze_market(
+        symbol="R_75",
+        symbol_name="Volatility 75",
+        timeframe="H1",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H4",
+        htf_bias="BULLISH",
+        min_grade="A+",
+    )
+    _, sig_dashboard = analyze_market(
+        symbol="R_75",
+        symbol_name="Volatility 75",
+        timeframe="H1",
+        candles=candles,
+        config=cfg,
+        htf_timeframe="H4",
+        htf_bias="BULLISH",
+        min_grade="C",
+    )
+    assert sig_strict is not None and sig_dashboard is not None
+    assert sig_dashboard.grade == "A+"
+    assert sig_dashboard.quality_score == sig_strict.quality_score
+    assert abs(sig_dashboard.trade_plan.risk_reward - 1.4) <= 0.05
+    assert sig_dashboard.risk_notes == []
