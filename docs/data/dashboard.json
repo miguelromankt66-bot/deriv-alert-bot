@@ -1,18 +1,18 @@
 {
   "app_name": "Astrotrading",
   "model_version": "v6 (TP1 1:1.4 + Impulso M15)",
-  "updated_at_utc": "2026-12-28T19:44:32.302578+00:00",
+  "updated_at_utc": "2026-12-28T20:22:03.449656+00:00",
   "scan_interval_minutes": 15,
   "summary": {
     "total_symbols": 23,
-    "warming_symbols": 2,
-    "active_signals": 1,
+    "warming_symbols": 5,
+    "active_signals": 0,
     "stored_alerts": 60,
     "grade_counts": {
       "A+": 3,
-      "A": 2,
+      "A": 0,
       "B": 6,
-      "C": 49
+      "C": 51
     }
   },
   "radar": [
@@ -20,15 +20,15 @@
       "symbol": "R_10",
       "name": "Volatility 10",
       "profile": "VOLATILITY",
-      "price": 5029.939,
+      "price": 5035.208,
       "h4_bias": "BULLISH",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "NEUTRAL",
-          "close": 5030.328,
-          "candle_epoch": 1798485300,
+          "close": 5034.474,
+          "candle_epoch": 1798488000,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
@@ -44,8 +44,8 @@
         {
           "timeframe": "M30",
           "status": "NEUTRAL",
-          "close": 5030.328,
-          "candle_epoch": 1798484400,
+          "close": 5033.358,
+          "candle_epoch": 1798486200,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
@@ -60,18 +60,16 @@
         },
         {
           "timeframe": "H1",
-          "status": "WATCH",
-          "close": 5028.005,
-          "candle_epoch": 1798480800,
+          "status": "NEUTRAL",
+          "close": 5033.358,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
           "buy_hits": 0,
-          "sell_hits": 1,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Resistencia clave"
-          ],
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -83,25 +81,26 @@
       "symbol": "R_25",
       "name": "Volatility 25",
       "profile": "VOLATILITY",
-      "price": 2992.534,
+      "price": 2992.666,
       "h4_bias": "NEUTRAL",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "WATCH",
-          "close": 2995.226,
-          "candle_epoch": 1798485300,
+          "status": "FILTERED",
+          "close": 2991.939,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 1,
+          "buy_hits": 2,
           "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
-            "Fibonacci 50.0%"
+            "Fibonacci 50.0%",
+            "Línea de tendencia alcista"
           ],
-          "rejection_reason": null,
+          "rejection_reason": "Puntaje demasiado bajo (0/100 < 40)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -109,7 +108,27 @@
         {
           "timeframe": "M30",
           "status": "FILTERED",
-          "close": 2995.226,
+          "close": 2994.627,
+          "candle_epoch": 1798486200,
+          "local_bias": "NEUTRAL",
+          "htf_timeframe": "H4",
+          "htf_bias": "NEUTRAL",
+          "buy_hits": 2,
+          "sell_hits": 1,
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Soporte clave",
+            "Fibonacci 50.0%"
+          ],
+          "rejection_reason": "Resistencia muy cerca en 3004.36 (R:R 0.81 < 1.2)",
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
+        },
+        {
+          "timeframe": "H1",
+          "status": "FILTERED",
+          "close": 2994.627,
           "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
@@ -118,29 +137,10 @@
           "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
-            "Soporte clave",
+            "Soporte Flip (R→S)",
             "Fibonacci 50.0%"
           ],
-          "rejection_reason": "Resistencia muy cerca en 3004.36 (R:R 0.73 < 1.2)",
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        },
-        {
-          "timeframe": "H1",
-          "status": "WATCH",
-          "close": 2986.725,
-          "candle_epoch": 1798480800,
-          "local_bias": "NEUTRAL",
-          "htf_timeframe": "H4",
-          "htf_bias": "NEUTRAL",
-          "buy_hits": 1,
-          "sell_hits": 0,
-          "dominant_dir": "BUY",
-          "hits_labels": [
-            "Fibonacci 70.5% (OTE)"
-          ],
-          "rejection_reason": null,
+          "rejection_reason": "Puntaje demasiado bajo (15/100 < 40)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -151,22 +151,24 @@
       "symbol": "R_50",
       "name": "Volatility 50",
       "profile": "VOLATILITY",
-      "price": 69.799,
+      "price": 70.1508,
       "h4_bias": "NEUTRAL",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "NEUTRAL",
-          "close": 69.9362,
-          "candle_epoch": 1798485300,
+          "status": "WATCH",
+          "close": 70.2277,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 0,
-          "sell_hits": 0,
+          "buy_hits": 1,
+          "sell_hits": 1,
           "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
+          "hits_labels": [
+            "Fibonacci 50.0%"
+          ],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -175,19 +177,19 @@
         {
           "timeframe": "M30",
           "status": "FILTERED",
-          "close": 69.9362,
-          "candle_epoch": 1798484400,
+          "close": 70.0073,
+          "candle_epoch": 1798486200,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
           "buy_hits": 2,
-          "sell_hits": 1,
+          "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
             "Soporte clave",
-            "Fibonacci 78.6%"
+            "Fibonacci 70.5% (OTE)"
           ],
-          "rejection_reason": "Resistencia muy cerca en 70.31 (R:R 0.85 < 1.2)",
+          "rejection_reason": "Resistencia muy cerca en 70.31 (R:R 0.59 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -195,8 +197,8 @@
         {
           "timeframe": "H1",
           "status": "FILTERED",
-          "close": 70.0332,
-          "candle_epoch": 1798480800,
+          "close": 70.0073,
+          "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
@@ -208,7 +210,7 @@
             "Fibonacci 70.5% (OTE)",
             "Línea de tendencia alcista"
           ],
-          "rejection_reason": "Resistencia muy cerca en 70.31 (R:R 0.34 < 1.2)",
+          "rejection_reason": "Resistencia muy cerca en 70.31 (R:R 0.43 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -219,15 +221,15 @@
       "symbol": "R_75",
       "name": "Volatility 75",
       "profile": "VOLATILITY",
-      "price": 45058.4322,
+      "price": 45101.7527,
       "h4_bias": "BULLISH",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "NEUTRAL",
-          "close": 44848.0734,
-          "candle_epoch": 1798485300,
+          "close": 44987.0744,
+          "candle_epoch": 1798488000,
           "local_bias": "BULLISH",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
@@ -243,8 +245,8 @@
         {
           "timeframe": "M30",
           "status": "NEUTRAL",
-          "close": 44848.0734,
-          "candle_epoch": 1798484400,
+          "close": 45047.0454,
+          "candle_epoch": 1798486200,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
@@ -259,18 +261,16 @@
         },
         {
           "timeframe": "H1",
-          "status": "WATCH",
-          "close": 43961.0242,
-          "candle_epoch": 1798480800,
+          "status": "NEUTRAL",
+          "close": 45047.0454,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
           "buy_hits": 0,
-          "sell_hits": 1,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Resistencia clave"
-          ],
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -282,26 +282,27 @@
       "symbol": "R_100",
       "name": "Volatility 100",
       "profile": "VOLATILITY",
-      "price": 335.34,
+      "price": 331.53,
       "h4_bias": "NEUTRAL",
       "h1_bias": "BEARISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "FILTERED",
-          "close": 337.75,
-          "candle_epoch": 1798485300,
-          "local_bias": "BEARISH",
+          "close": 331.76,
+          "candle_epoch": 1798488000,
+          "local_bias": "NEUTRAL",
           "htf_timeframe": "H1",
           "htf_bias": "BEARISH",
-          "buy_hits": 2,
-          "sell_hits": 2,
-          "dominant_dir": "NEUTRAL",
+          "buy_hits": 3,
+          "sell_hits": 0,
+          "dominant_dir": "BUY",
           "hits_labels": [
             "Soporte clave",
-            "Order Block alcista + FVG"
+            "Fibonacci 78.6%",
+            "Línea de tendencia alcista"
           ],
-          "rejection_reason": "Empate ambiguo (BUY:2 vs SELL:2)",
+          "rejection_reason": "Puntaje demasiado bajo (0/100 < 40)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -309,39 +310,39 @@
         {
           "timeframe": "M30",
           "status": "FILTERED",
-          "close": 337.75,
-          "candle_epoch": 1798484400,
+          "close": 332.97,
+          "candle_epoch": 1798486200,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 0,
-          "sell_hits": 2,
-          "dominant_dir": "SELL",
+          "buy_hits": 3,
+          "sell_hits": 0,
+          "dominant_dir": "BUY",
           "hits_labels": [
-            "Resistencia Flip (S→R)",
-            "Fibonacci 50.0%"
+            "Soporte clave",
+            "Fibonacci 78.6%",
+            "Línea de tendencia alcista"
           ],
-          "rejection_reason": "Soporte muy cerca en 331.76 (R:R 0.78 < 1.2)",
+          "rejection_reason": "Puntaje demasiado bajo (28/100 < 40)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
         },
         {
           "timeframe": "H1",
-          "status": "FILTERED",
-          "close": 341.53,
-          "candle_epoch": 1798480800,
+          "status": "WATCH",
+          "close": 332.97,
+          "candle_epoch": 1798484400,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 0,
-          "sell_hits": 2,
-          "dominant_dir": "SELL",
+          "buy_hits": 1,
+          "sell_hits": 1,
+          "dominant_dir": "NEUTRAL",
           "hits_labels": [
-            "Resistencia Flip (S→R)",
-            "Fibonacci 50.0%"
+            "Soporte clave"
           ],
-          "rejection_reason": "Puntaje demasiado bajo (38/100 < 40)",
+          "rejection_reason": null,
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -352,22 +353,24 @@
       "symbol": "1HZ10V",
       "name": "Volatility 10 (1s)",
       "profile": "VOLATILITY",
-      "price": 9849.22,
+      "price": 9840.77,
       "h4_bias": "BEARISH",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "NEUTRAL",
-          "close": 9844.46,
-          "candle_epoch": 1798485300,
+          "status": "WATCH",
+          "close": 9845.32,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 0,
+          "buy_hits": 1,
           "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Soporte clave"
+          ],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -376,8 +379,8 @@
         {
           "timeframe": "M30",
           "status": "WATCH",
-          "close": 9844.46,
-          "candle_epoch": 1798484400,
+          "close": 9841.12,
+          "candle_epoch": 1798486200,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "BEARISH",
@@ -395,8 +398,8 @@
         {
           "timeframe": "H1",
           "status": "NEUTRAL",
-          "close": 9839.89,
-          "candle_epoch": 1798480800,
+          "close": 9841.12,
+          "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "BEARISH",
@@ -415,15 +418,15 @@
       "symbol": "1HZ25V",
       "name": "Volatility 25 (1s)",
       "profile": "VOLATILITY",
-      "price": 1001125.1,
+      "price": 999379.5,
       "h4_bias": "BEARISH",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "FILTERED",
-          "close": 1002520.36,
-          "candle_epoch": 1798485300,
+          "status": "WARMING",
+          "close": 1000013.15,
+          "candle_epoch": 1798488000,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
@@ -434,47 +437,47 @@
             "Resistencia Flip (S→R)",
             "Fibonacci 50.0%"
           ],
-          "rejection_reason": "Soporte muy cerca en 1000070.37 (R:R 1.17 < 1.2)",
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
+          "rejection_reason": null,
+          "signal_id": "1HZ25V_M15_SELL_1798488000",
+          "grade": "B",
+          "quality_score": 58
         },
         {
           "timeframe": "M30",
           "status": "FILTERED",
-          "close": 1002520.36,
-          "candle_epoch": 1798484400,
+          "close": 1001971.77,
+          "candle_epoch": 1798486200,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "BEARISH",
-          "buy_hits": 2,
+          "buy_hits": 3,
           "sell_hits": 1,
           "dominant_dir": "BUY",
           "hits_labels": [
             "Soporte clave",
-            "Fibonacci 50.0%"
+            "Fibonacci 50.0%",
+            "Order Block alcista"
           ],
-          "rejection_reason": "Resistencia muy cerca en 1007814.53 (R:R 0.70 < 1.2)",
+          "rejection_reason": "Resistencia muy cerca en 1003454.01 (R:R 0.21 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
         },
         {
           "timeframe": "H1",
-          "status": "FILTERED",
-          "close": 998591.48,
-          "candle_epoch": 1798480800,
+          "status": "WATCH",
+          "close": 1001971.77,
+          "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "BEARISH",
-          "buy_hits": 2,
+          "buy_hits": 1,
           "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
-            "Fibonacci 78.6%",
-            "Línea de tendencia alcista"
+            "Fibonacci 70.5% (OTE)"
           ],
-          "rejection_reason": "Puntaje demasiado bajo (0/100 < 40)",
+          "rejection_reason": null,
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -485,35 +488,55 @@
       "symbol": "1HZ50V",
       "name": "Volatility 50 (1s)",
       "profile": "VOLATILITY",
-      "price": 255064.32,
+      "price": 256144.29,
       "h4_bias": "BULLISH",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "FILTERED",
-          "close": 255746.51,
-          "candle_epoch": 1798485300,
+          "close": 256308.05,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 3,
+          "buy_hits": 2,
           "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
             "Soporte clave",
-            "Fibonacci 78.6%",
-            "Línea de tendencia alcista"
+            "Fibonacci 61.8% (OTE)"
           ],
-          "rejection_reason": "Puntaje demasiado bajo (18/100 < 40)",
+          "rejection_reason": "Resistencia muy cerca en 256971.67 (R:R 0.26 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
         },
         {
           "timeframe": "M30",
+          "status": "WARMING",
+          "close": 255552.86,
+          "candle_epoch": 1798486200,
+          "local_bias": "NEUTRAL",
+          "htf_timeframe": "H4",
+          "htf_bias": "BULLISH",
+          "buy_hits": 3,
+          "sell_hits": 1,
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Soporte clave",
+            "Fibonacci 61.8% (OTE)",
+            "Línea de tendencia alcista"
+          ],
+          "rejection_reason": null,
+          "signal_id": "1HZ50V_M30_BUY_1798486200",
+          "grade": "C",
+          "quality_score": 53
+        },
+        {
+          "timeframe": "H1",
           "status": "FILTERED",
-          "close": 255746.51,
+          "close": 255552.86,
           "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
@@ -522,31 +545,11 @@
           "sell_hits": 1,
           "dominant_dir": "BUY",
           "hits_labels": [
-            "Soporte clave",
-            "Fibonacci 50.0%",
+            "Soporte Flip (R→S)",
+            "Fibonacci 70.5% (OTE)",
             "Línea de tendencia alcista"
           ],
-          "rejection_reason": "Puntaje demasiado bajo (26/100 < 40)",
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        },
-        {
-          "timeframe": "H1",
-          "status": "FILTERED",
-          "close": 257721.18,
-          "candle_epoch": 1798480800,
-          "local_bias": "NEUTRAL",
-          "htf_timeframe": "H4",
-          "htf_bias": "BULLISH",
-          "buy_hits": 2,
-          "sell_hits": 1,
-          "dominant_dir": "BUY",
-          "hits_labels": [
-            "Fibonacci 50.0%",
-            "Línea de tendencia alcista"
-          ],
-          "rejection_reason": "Resistencia muy cerca en 259731.68 (R:R 0.66 < 1.2)",
+          "rejection_reason": "Resistencia muy cerca en 256468.78 (R:R 0.42 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -557,24 +560,22 @@
       "symbol": "1HZ75V",
       "name": "Volatility 75 (1s)",
       "profile": "VOLATILITY",
-      "price": 2666.14,
+      "price": 2631.38,
       "h4_bias": "NEUTRAL",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "WATCH",
-          "close": 2675.88,
-          "candle_epoch": 1798485300,
+          "status": "NEUTRAL",
+          "close": 2628.36,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
           "buy_hits": 0,
-          "sell_hits": 1,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Order Block bajista + FVG"
-          ],
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -582,29 +583,26 @@
         },
         {
           "timeframe": "M30",
-          "status": "WARMING",
-          "close": 2675.88,
-          "candle_epoch": 1798484400,
+          "status": "NEUTRAL",
+          "close": 2647.89,
+          "candle_epoch": 1798486200,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
           "buy_hits": 0,
-          "sell_hits": 2,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Resistencia Flip (S→R)",
-            "Order Block bajista + FVG"
-          ],
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
           "rejection_reason": null,
-          "signal_id": "1HZ75V_M30_SELL_1798484400",
-          "grade": "C",
-          "quality_score": 47
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
         },
         {
           "timeframe": "H1",
           "status": "FILTERED",
-          "close": 2675.84,
-          "candle_epoch": 1798480800,
+          "close": 2647.89,
+          "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
@@ -615,7 +613,7 @@
             "Resistencia Flip (S→R)",
             "Order Block bajista"
           ],
-          "rejection_reason": "Puntaje demasiado bajo (12/100 < 40)",
+          "rejection_reason": "Puntaje demasiado bajo (28/100 < 40)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -626,36 +624,35 @@
       "symbol": "1HZ100V",
       "name": "Volatility 100 (1s)",
       "profile": "VOLATILITY",
-      "price": 2541.21,
+      "price": 2536.03,
       "h4_bias": "BULLISH",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "WARMING",
-          "close": 2544.6,
-          "candle_epoch": 1798485300,
+          "close": 2514.05,
+          "candle_epoch": 1798488000,
           "local_bias": "BULLISH",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
-          "buy_hits": 3,
+          "buy_hits": 2,
           "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
-            "Soporte Flip (R→S)",
-            "Order Block alcista + FVG",
-            "Línea de tendencia alcista"
+            "Fibonacci 50.0%",
+            "Order Block alcista + FVG"
           ],
           "rejection_reason": null,
-          "signal_id": "1HZ100V_M15_BUY_1798485300",
+          "signal_id": "1HZ100V_M15_BUY_1798488000",
           "grade": "C",
-          "quality_score": 53
+          "quality_score": 52
         },
         {
           "timeframe": "M30",
           "status": "FILTERED",
-          "close": 2544.6,
-          "candle_epoch": 1798484400,
+          "close": 2540.19,
+          "candle_epoch": 1798486200,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
@@ -666,7 +663,7 @@
             "Soporte Flip (R→S)",
             "Línea de tendencia alcista"
           ],
-          "rejection_reason": "Resistencia muy cerca en 2630.58 (R:R 1.05 < 1.2)",
+          "rejection_reason": "Resistencia muy cerca en 2630.66 (R:R 1.18 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -674,19 +671,19 @@
         {
           "timeframe": "H1",
           "status": "FILTERED",
-          "close": 2572.06,
-          "candle_epoch": 1798480800,
+          "close": 2540.19,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
-          "buy_hits": 0,
-          "sell_hits": 2,
-          "dominant_dir": "SELL",
+          "buy_hits": 2,
+          "sell_hits": 1,
+          "dominant_dir": "BUY",
           "hits_labels": [
-            "Resistencia clave",
-            "Fibonacci 78.6%"
+            "Soporte Flip (R→S)",
+            "Order Block alcista + FVG"
           ],
-          "rejection_reason": "Order Block alcista muy cerca en 2538.28 (R:R 0.42 < 1.2)",
+          "rejection_reason": "Resistencia muy cerca en 2610.36 (R:R 0.88 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -697,23 +694,23 @@
       "symbol": "JD25",
       "name": "Jump 25",
       "profile": "JUMP",
-      "price": 120997.24,
-      "h4_bias": "BULLISH",
-      "h1_bias": "NEUTRAL",
+      "price": 121165.16,
+      "h4_bias": "NEUTRAL",
+      "h1_bias": "BEARISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "WATCH",
-          "close": 121050.07,
-          "candle_epoch": 1798485300,
+          "close": 121285.3,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
-          "htf_bias": "NEUTRAL",
+          "htf_bias": "BEARISH",
           "buy_hits": 1,
           "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
-            "Fibonacci 78.6%"
+            "Fibonacci 61.8% (OTE)"
           ],
           "rejection_reason": null,
           "signal_id": null,
@@ -722,18 +719,16 @@
         },
         {
           "timeframe": "M30",
-          "status": "WATCH",
-          "close": 121050.07,
-          "candle_epoch": 1798484400,
+          "status": "NEUTRAL",
+          "close": 121252.1,
+          "candle_epoch": 1798486200,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
-          "htf_bias": "BULLISH",
+          "htf_bias": "NEUTRAL",
           "buy_hits": 0,
-          "sell_hits": 1,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Resistencia Flip (S→R)"
-          ],
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -741,19 +736,21 @@
         },
         {
           "timeframe": "H1",
-          "status": "WATCH",
-          "close": 121096.96,
-          "candle_epoch": 1798480800,
-          "local_bias": "NEUTRAL",
+          "status": "FILTERED",
+          "close": 121252.1,
+          "candle_epoch": 1798484400,
+          "local_bias": "BEARISH",
           "htf_timeframe": "H4",
-          "htf_bias": "BULLISH",
-          "buy_hits": 1,
-          "sell_hits": 1,
-          "dominant_dir": "NEUTRAL",
+          "htf_bias": "NEUTRAL",
+          "buy_hits": 3,
+          "sell_hits": 2,
+          "dominant_dir": "BUY",
           "hits_labels": [
-            "Fibonacci 50.0%"
+            "Soporte Flip (R→S)",
+            "Fibonacci 50.0%",
+            "Línea de tendencia alcista"
           ],
-          "rejection_reason": null,
+          "rejection_reason": "Order Block bajista muy cerca en 121521.42 (R:R 0.47 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -764,40 +761,18 @@
       "symbol": "JD75",
       "name": "Jump 75",
       "profile": "JUMP",
-      "price": 2796.43,
+      "price": 2790.31,
       "h4_bias": "NEUTRAL",
       "h1_bias": "BEARISH",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "FILTERED",
-          "close": 2776.65,
-          "candle_epoch": 1798485300,
-          "local_bias": "NEUTRAL",
+          "status": "WATCH",
+          "close": 2790.89,
+          "candle_epoch": 1798488000,
+          "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "BEARISH",
-          "buy_hits": 0,
-          "sell_hits": 4,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Resistencia Flip (S→R)",
-            "Fibonacci 50.0%",
-            "Order Block bajista",
-            "Línea de tendencia bajista"
-          ],
-          "rejection_reason": "Soporte muy cerca en 2750.72 (R:R 0.56 < 1.2)",
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        },
-        {
-          "timeframe": "M30",
-          "status": "WATCH",
-          "close": 2776.65,
-          "candle_epoch": 1798484400,
-          "local_bias": "BEARISH",
-          "htf_timeframe": "H4",
-          "htf_bias": "NEUTRAL",
           "buy_hits": 1,
           "sell_hits": 1,
           "dominant_dir": "NEUTRAL",
@@ -810,10 +785,29 @@
           "quality_score": null
         },
         {
+          "timeframe": "M30",
+          "status": "WATCH",
+          "close": 2774.31,
+          "candle_epoch": 1798486200,
+          "local_bias": "BEARISH",
+          "htf_timeframe": "H4",
+          "htf_bias": "NEUTRAL",
+          "buy_hits": 1,
+          "sell_hits": 1,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [
+            "Fibonacci 61.8% (OTE)"
+          ],
+          "rejection_reason": null,
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
+        },
+        {
           "timeframe": "H1",
           "status": "FILTERED",
-          "close": 2800.53,
-          "candle_epoch": 1798480800,
+          "close": 2774.31,
+          "candle_epoch": 1798484400,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
@@ -824,7 +818,7 @@
             "Resistencia Flip (S→R)",
             "Línea de tendencia bajista"
           ],
-          "rejection_reason": "Soporte muy cerca en 2752.76 (R:R 1.12 < 1.2)",
+          "rejection_reason": "Soporte muy cerca en 2752.76 (R:R 0.40 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -835,45 +829,47 @@
       "symbol": "stpRNG2",
       "name": "Step Index 200",
       "profile": "STEP",
-      "price": 11743.2,
+      "price": 11750.8,
       "h4_bias": "BULLISH",
       "h1_bias": "BEARISH",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "WATCH",
-          "close": 11736.2,
-          "candle_epoch": 1798485300,
+          "status": "WARMING",
+          "close": 11749.0,
+          "candle_epoch": 1798488000,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H1",
           "htf_bias": "BEARISH",
           "buy_hits": 0,
-          "sell_hits": 1,
+          "sell_hits": 2,
           "dominant_dir": "SELL",
           "hits_labels": [
-            "Fibonacci 70.5% (OTE)"
+            "Fibonacci 50.0%",
+            "Order Block bajista + FVG"
           ],
           "rejection_reason": null,
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
+          "signal_id": "stpRNG2_M15_SELL_1798488000",
+          "grade": "C",
+          "quality_score": 48
         },
         {
           "timeframe": "M30",
           "status": "FILTERED",
-          "close": 11736.2,
-          "candle_epoch": 1798484400,
+          "close": 11743.8,
+          "candle_epoch": 1798486200,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
           "buy_hits": 0,
-          "sell_hits": 2,
+          "sell_hits": 3,
           "dominant_dir": "SELL",
           "hits_labels": [
             "Resistencia Flip (S→R)",
+            "Fibonacci 50.0%",
             "Línea de tendencia bajista"
           ],
-          "rejection_reason": "Puntaje demasiado bajo (10/100 < 40)",
+          "rejection_reason": "Soporte muy cerca en 11717.00 (R:R 0.96 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -881,8 +877,8 @@
         {
           "timeframe": "H1",
           "status": "FILTERED",
-          "close": 11729.4,
-          "candle_epoch": 1798480800,
+          "close": 11743.8,
+          "candle_epoch": 1798484400,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
@@ -893,7 +889,7 @@
             "Soporte clave",
             "Fibonacci 78.6%"
           ],
-          "rejection_reason": "Resistencia muy cerca en 11740.60 (R:R 0.62 < 1.2)",
+          "rejection_reason": "Resistencia muy cerca en 11781.40 (R:R 1.15 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -904,27 +900,26 @@
       "symbol": "stpRNG5",
       "name": "Step Index 500",
       "profile": "STEP",
-      "price": 3717.5,
+      "price": 3723.5,
       "h4_bias": "BEARISH",
       "h1_bias": "BEARISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "FILTERED",
-          "close": 3726.0,
-          "candle_epoch": 1798485300,
+          "close": 3721.0,
+          "candle_epoch": 1798488000,
           "local_bias": "BULLISH",
           "htf_timeframe": "H1",
           "htf_bias": "BEARISH",
           "buy_hits": 0,
-          "sell_hits": 3,
+          "sell_hits": 2,
           "dominant_dir": "SELL",
           "hits_labels": [
-            "Resistencia clave",
             "Fibonacci 78.6%",
             "Línea de tendencia bajista"
           ],
-          "rejection_reason": "Order Block alcista muy cerca en 3698.00 (R:R 1.12 < 1.2)",
+          "rejection_reason": "Order Block alcista muy cerca en 3698.00 (R:R 0.80 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -932,16 +927,16 @@
         {
           "timeframe": "M30",
           "status": "WATCH",
-          "close": 3726.0,
-          "candle_epoch": 1798484400,
+          "close": 3717.0,
+          "candle_epoch": 1798486200,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BEARISH",
-          "buy_hits": 0,
+          "buy_hits": 1,
           "sell_hits": 1,
-          "dominant_dir": "SELL",
+          "dominant_dir": "NEUTRAL",
           "hits_labels": [
-            "Fibonacci 78.6%"
+            "Order Block alcista + FVG"
           ],
           "rejection_reason": null,
           "signal_id": null,
@@ -951,12 +946,12 @@
         {
           "timeframe": "H1",
           "status": "FILTERED",
-          "close": 3715.0,
-          "candle_epoch": 1798480800,
+          "close": 3717.0,
+          "candle_epoch": 1798484400,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "BEARISH",
-          "buy_hits": 1,
+          "buy_hits": 0,
           "sell_hits": 3,
           "dominant_dir": "SELL",
           "hits_labels": [
@@ -964,7 +959,7 @@
             "Fibonacci 50.0%",
             "Línea de tendencia bajista"
           ],
-          "rejection_reason": "Order Block alcista muy cerca en 3664.50 (R:R 1.11 < 1.2)",
+          "rejection_reason": "R:R insuficiente (1.05 < 1.4)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -975,15 +970,15 @@
       "symbol": "BOOM1000",
       "name": "Boom 1000",
       "profile": "BOOM",
-      "price": 16270.407,
+      "price": 16246.446,
       "h4_bias": "NEUTRAL",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "WATCH",
-          "close": 16278.982,
-          "candle_epoch": 1798485300,
+          "close": 16253.01,
+          "candle_epoch": 1798488000,
           "local_bias": "BULLISH",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
@@ -1000,16 +995,18 @@
         },
         {
           "timeframe": "M30",
-          "status": "NEUTRAL",
-          "close": 16278.982,
-          "candle_epoch": 1798484400,
+          "status": "WATCH",
+          "close": 16266.986,
+          "candle_epoch": 1798486200,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 0,
+          "buy_hits": 1,
           "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Soporte Flip (R→S)"
+          ],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -1018,8 +1015,8 @@
         {
           "timeframe": "H1",
           "status": "NEUTRAL",
-          "close": 16280.702,
-          "candle_epoch": 1798480800,
+          "close": 16266.986,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
@@ -1038,150 +1035,26 @@
       "symbol": "BOOM900",
       "name": "Boom 900",
       "profile": "BOOM",
-      "price": 9157.206,
+      "price": 9133.623,
       "h4_bias": "NEUTRAL",
-      "h1_bias": "BULLISH",
-      "timeframes": [
-        {
-          "timeframe": "M15",
-          "status": "NEUTRAL",
-          "close": 9166.162,
-          "candle_epoch": 1798485300,
-          "local_bias": "NEUTRAL",
-          "htf_timeframe": "H1",
-          "htf_bias": "BULLISH",
-          "buy_hits": 0,
-          "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
-          "rejection_reason": null,
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        },
-        {
-          "timeframe": "M30",
-          "status": "WATCH",
-          "close": 9166.162,
-          "candle_epoch": 1798484400,
-          "local_bias": "BEARISH",
-          "htf_timeframe": "H4",
-          "htf_bias": "NEUTRAL",
-          "buy_hits": 1,
-          "sell_hits": 0,
-          "dominant_dir": "BUY",
-          "hits_labels": [
-            "Fibonacci 78.6%"
-          ],
-          "rejection_reason": null,
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        },
-        {
-          "timeframe": "H1",
-          "status": "NEUTRAL",
-          "close": 9184.556,
-          "candle_epoch": 1798480800,
-          "local_bias": "BULLISH",
-          "htf_timeframe": "H4",
-          "htf_bias": "NEUTRAL",
-          "buy_hits": 0,
-          "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
-          "rejection_reason": null,
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        }
-      ]
-    },
-    {
-      "symbol": "BOOM500",
-      "name": "Boom 500",
-      "profile": "BOOM",
-      "price": 6542.87,
-      "h4_bias": "BULLISH",
-      "h1_bias": "BULLISH",
-      "timeframes": [
-        {
-          "timeframe": "M15",
-          "status": "NEUTRAL",
-          "close": 6546.99,
-          "candle_epoch": 1798485300,
-          "local_bias": "NEUTRAL",
-          "htf_timeframe": "H1",
-          "htf_bias": "BULLISH",
-          "buy_hits": 0,
-          "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
-          "rejection_reason": null,
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        },
-        {
-          "timeframe": "M30",
-          "status": "NEUTRAL",
-          "close": 6546.99,
-          "candle_epoch": 1798484400,
-          "local_bias": "BULLISH",
-          "htf_timeframe": "H4",
-          "htf_bias": "BULLISH",
-          "buy_hits": 0,
-          "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
-          "rejection_reason": null,
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        },
-        {
-          "timeframe": "H1",
-          "status": "FILTERED",
-          "close": 6548.868,
-          "candle_epoch": 1798480800,
-          "local_bias": "BULLISH",
-          "htf_timeframe": "H4",
-          "htf_bias": "BULLISH",
-          "buy_hits": 2,
-          "sell_hits": 0,
-          "dominant_dir": "BUY",
-          "hits_labels": [
-            "Soporte Flip (R→S)",
-            "Fibonacci 50.0%"
-          ],
-          "rejection_reason": "Resistencia muy cerca en 6582.53 (R:R 0.74 < 1.2)",
-          "signal_id": null,
-          "grade": null,
-          "quality_score": null
-        }
-      ]
-    },
-    {
-      "symbol": "BOOM300N",
-      "name": "Boom 300",
-      "profile": "BOOM",
-      "price": 681.863,
-      "h4_bias": "BULLISH",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "NEUTRAL",
-          "close": 685.766,
-          "candle_epoch": 1798485300,
-          "local_bias": "BULLISH",
+          "status": "FILTERED",
+          "close": 9137.842,
+          "candle_epoch": 1798488000,
+          "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
-          "buy_hits": 0,
+          "buy_hits": 2,
           "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
-          "rejection_reason": null,
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Soporte clave",
+            "Fibonacci 78.6%"
+          ],
+          "rejection_reason": "Puntaje demasiado bajo (0/100 < 40)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -1189,11 +1062,11 @@
         {
           "timeframe": "M30",
           "status": "WATCH",
-          "close": 685.766,
-          "candle_epoch": 1798484400,
-          "local_bias": "BULLISH",
+          "close": 9147.202,
+          "candle_epoch": 1798486200,
+          "local_bias": "BEARISH",
           "htf_timeframe": "H4",
-          "htf_bias": "BULLISH",
+          "htf_bias": "NEUTRAL",
           "buy_hits": 1,
           "sell_hits": 0,
           "dominant_dir": "BUY",
@@ -1207,46 +1080,48 @@
         },
         {
           "timeframe": "H1",
-          "status": "SIGNAL",
-          "close": 683.636,
-          "candle_epoch": 1798480800,
+          "status": "FILTERED",
+          "close": 9147.202,
+          "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
-          "htf_bias": "BULLISH",
+          "htf_bias": "NEUTRAL",
           "buy_hits": 2,
           "sell_hits": 0,
           "dominant_dir": "BUY",
           "hits_labels": [
-            "Soporte Flip (R→S)",
-            "Order Block alcista + FVG"
+            "Soporte clave",
+            "Fibonacci 50.0%"
           ],
-          "rejection_reason": null,
-          "signal_id": "BOOM300N_H1_BUY_1798480800",
-          "grade": "A+",
-          "quality_score": 89
+          "rejection_reason": "Resistencia muy cerca en 9180.53 (R:R 0.44 < 1.2)",
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
         }
       ]
     },
     {
-      "symbol": "CRASH1000",
-      "name": "Crash 1000",
-      "profile": "CRASH",
-      "price": 5477.994,
-      "h4_bias": "NEUTRAL",
+      "symbol": "BOOM500",
+      "name": "Boom 500",
+      "profile": "BOOM",
+      "price": 6533.048,
+      "h4_bias": "BULLISH",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
-          "status": "NEUTRAL",
-          "close": 5473.199,
-          "candle_epoch": 1798485300,
-          "local_bias": "BEARISH",
+          "status": "WATCH",
+          "close": 6538.247,
+          "candle_epoch": 1798488000,
+          "local_bias": "BULLISH",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
-          "buy_hits": 0,
+          "buy_hits": 1,
           "sell_hits": 0,
-          "dominant_dir": "NEUTRAL",
-          "hits_labels": [],
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Fibonacci 50.0%"
+          ],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -1255,11 +1130,11 @@
         {
           "timeframe": "M30",
           "status": "NEUTRAL",
-          "close": 5473.199,
-          "candle_epoch": 1798484400,
-          "local_bias": "NEUTRAL",
+          "close": 6550.086,
+          "candle_epoch": 1798486200,
+          "local_bias": "BULLISH",
           "htf_timeframe": "H4",
-          "htf_bias": "NEUTRAL",
+          "htf_bias": "BULLISH",
           "buy_hits": 0,
           "sell_hits": 0,
           "dominant_dir": "NEUTRAL",
@@ -1272,19 +1147,144 @@
         {
           "timeframe": "H1",
           "status": "FILTERED",
-          "close": 5483.194,
-          "candle_epoch": 1798480800,
+          "close": 6550.086,
+          "candle_epoch": 1798484400,
+          "local_bias": "BULLISH",
+          "htf_timeframe": "H4",
+          "htf_bias": "BULLISH",
+          "buy_hits": 2,
+          "sell_hits": 0,
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Soporte Flip (R→S)",
+            "Fibonacci 50.0%"
+          ],
+          "rejection_reason": "Resistencia muy cerca en 6582.53 (R:R 0.70 < 1.2)",
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
+        }
+      ]
+    },
+    {
+      "symbol": "BOOM300N",
+      "name": "Boom 300",
+      "profile": "BOOM",
+      "price": 695.591,
+      "h4_bias": "BULLISH",
+      "h1_bias": "NEUTRAL",
+      "timeframes": [
+        {
+          "timeframe": "M15",
+          "status": "NEUTRAL",
+          "close": 697.101,
+          "candle_epoch": 1798488000,
+          "local_bias": "BULLISH",
+          "htf_timeframe": "H1",
+          "htf_bias": "NEUTRAL",
+          "buy_hits": 0,
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
+          "rejection_reason": null,
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
+        },
+        {
+          "timeframe": "M30",
+          "status": "NEUTRAL",
+          "close": 682.847,
+          "candle_epoch": 1798486200,
+          "local_bias": "BULLISH",
+          "htf_timeframe": "H4",
+          "htf_bias": "BULLISH",
+          "buy_hits": 0,
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
+          "rejection_reason": null,
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
+        },
+        {
+          "timeframe": "H1",
+          "status": "WARMING",
+          "close": 682.847,
+          "candle_epoch": 1798484400,
+          "local_bias": "NEUTRAL",
+          "htf_timeframe": "H4",
+          "htf_bias": "BULLISH",
+          "buy_hits": 2,
+          "sell_hits": 0,
+          "dominant_dir": "BUY",
+          "hits_labels": [
+            "Soporte Flip (R→S)",
+            "Order Block alcista + FVG"
+          ],
+          "rejection_reason": null,
+          "signal_id": "BOOM300N_H1_BUY_1798484400",
+          "grade": "C",
+          "quality_score": 53
+        }
+      ]
+    },
+    {
+      "symbol": "CRASH1000",
+      "name": "Crash 1000",
+      "profile": "CRASH",
+      "price": 5448.806,
+      "h4_bias": "NEUTRAL",
+      "h1_bias": "BULLISH",
+      "timeframes": [
+        {
+          "timeframe": "M15",
+          "status": "NEUTRAL",
+          "close": 5454.593,
+          "candle_epoch": 1798488000,
+          "local_bias": "NEUTRAL",
+          "htf_timeframe": "H1",
+          "htf_bias": "BULLISH",
+          "buy_hits": 0,
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
+          "rejection_reason": null,
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
+        },
+        {
+          "timeframe": "M30",
+          "status": "NEUTRAL",
+          "close": 5449.685,
+          "candle_epoch": 1798486200,
+          "local_bias": "NEUTRAL",
+          "htf_timeframe": "H4",
+          "htf_bias": "NEUTRAL",
+          "buy_hits": 0,
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
+          "rejection_reason": null,
+          "signal_id": null,
+          "grade": null,
+          "quality_score": null
+        },
+        {
+          "timeframe": "H1",
+          "status": "NEUTRAL",
+          "close": 5449.685,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
           "buy_hits": 0,
-          "sell_hits": 2,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Resistencia clave",
-            "Fibonacci 50.0%"
-          ],
-          "rejection_reason": "Soporte muy cerca en 5472.93 (R:R 0.60 < 1.2)",
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
+          "rejection_reason": null,
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -1295,15 +1295,15 @@
       "symbol": "CRASH900",
       "name": "Crash 900",
       "profile": "CRASH",
-      "price": 15286.734,
+      "price": 15293.816,
       "h4_bias": "NEUTRAL",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "NEUTRAL",
-          "close": 15272.231,
-          "candle_epoch": 1798485300,
+          "close": 15287.139,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
@@ -1319,8 +1319,8 @@
         {
           "timeframe": "M30",
           "status": "NEUTRAL",
-          "close": 15272.231,
-          "candle_epoch": 1798484400,
+          "close": 15271.35,
+          "candle_epoch": 1798486200,
           "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
@@ -1336,8 +1336,8 @@
         {
           "timeframe": "H1",
           "status": "NEUTRAL",
-          "close": 15293.59,
-          "candle_epoch": 1798480800,
+          "close": 15271.35,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
@@ -1356,15 +1356,15 @@
       "symbol": "CRASH600",
       "name": "Crash 600",
       "profile": "CRASH",
-      "price": 19914.437,
+      "price": 19958.15,
       "h4_bias": "NEUTRAL",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "NEUTRAL",
-          "close": 19890.579,
-          "candle_epoch": 1798485300,
+          "close": 19944.174,
+          "candle_epoch": 1798488000,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
@@ -1380,8 +1380,8 @@
         {
           "timeframe": "M30",
           "status": "NEUTRAL",
-          "close": 19890.579,
-          "candle_epoch": 1798484400,
+          "close": 19914.332,
+          "candle_epoch": 1798486200,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
@@ -1396,20 +1396,17 @@
         },
         {
           "timeframe": "H1",
-          "status": "FILTERED",
-          "close": 19846.248,
-          "candle_epoch": 1798480800,
+          "status": "NEUTRAL",
+          "close": 19914.332,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
           "buy_hits": 0,
-          "sell_hits": 2,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Resistencia clave",
-            "Fibonacci 78.6%"
-          ],
-          "rejection_reason": "Puntaje demasiado bajo (0/100 < 40)",
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
+          "rejection_reason": null,
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -1420,15 +1417,15 @@
       "symbol": "CRASH500",
       "name": "Crash 500",
       "profile": "CRASH",
-      "price": 3105.331,
+      "price": 3096.949,
       "h4_bias": "BULLISH",
       "h1_bias": "NEUTRAL",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "NEUTRAL",
-          "close": 3101.57,
-          "candle_epoch": 1798485300,
+          "close": 3095.948,
+          "candle_epoch": 1798488000,
           "local_bias": "BULLISH",
           "htf_timeframe": "H1",
           "htf_bias": "NEUTRAL",
@@ -1444,8 +1441,8 @@
         {
           "timeframe": "M30",
           "status": "FILTERED",
-          "close": 3101.57,
-          "candle_epoch": 1798484400,
+          "close": 3103.828,
+          "candle_epoch": 1798486200,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
@@ -1456,7 +1453,7 @@
             "Resistencia clave",
             "Fibonacci 78.6%"
           ],
-          "rejection_reason": "Puntaje demasiado bajo (0/100 < 40)",
+          "rejection_reason": "Soporte muy cerca en 3095.18 (R:R 1.09 < 1.2)",
           "signal_id": null,
           "grade": null,
           "quality_score": null
@@ -1464,8 +1461,8 @@
         {
           "timeframe": "H1",
           "status": "WATCH",
-          "close": 3101.608,
-          "candle_epoch": 1798480800,
+          "close": 3103.828,
+          "candle_epoch": 1798484400,
           "local_bias": "NEUTRAL",
           "htf_timeframe": "H4",
           "htf_bias": "BULLISH",
@@ -1486,15 +1483,15 @@
       "symbol": "CRASH300N",
       "name": "Crash 300",
       "profile": "CRASH",
-      "price": 1722.849,
+      "price": 1726.206,
       "h4_bias": "NEUTRAL",
       "h1_bias": "BULLISH",
       "timeframes": [
         {
           "timeframe": "M15",
           "status": "NEUTRAL",
-          "close": 1728.426,
-          "candle_epoch": 1798485300,
+          "close": 1719.808,
+          "candle_epoch": 1798488000,
           "local_bias": "BEARISH",
           "htf_timeframe": "H1",
           "htf_bias": "BULLISH",
@@ -1510,9 +1507,9 @@
         {
           "timeframe": "M30",
           "status": "NEUTRAL",
-          "close": 1728.426,
-          "candle_epoch": 1798484400,
-          "local_bias": "NEUTRAL",
+          "close": 1722.837,
+          "candle_epoch": 1798486200,
+          "local_bias": "BEARISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
           "buy_hits": 0,
@@ -1526,18 +1523,16 @@
         },
         {
           "timeframe": "H1",
-          "status": "WATCH",
-          "close": 1758.0,
-          "candle_epoch": 1798480800,
+          "status": "NEUTRAL",
+          "close": 1722.837,
+          "candle_epoch": 1798484400,
           "local_bias": "BULLISH",
           "htf_timeframe": "H4",
           "htf_bias": "NEUTRAL",
           "buy_hits": 0,
-          "sell_hits": 1,
-          "dominant_dir": "SELL",
-          "hits_labels": [
-            "Fibonacci 78.6%"
-          ],
+          "sell_hits": 0,
+          "dominant_dir": "NEUTRAL",
+          "hits_labels": [],
           "rejection_reason": null,
           "signal_id": null,
           "grade": null,
@@ -1547,6 +1542,174 @@
     }
   ],
   "alerts": [
+    {
+      "id": "stpRNG2_M15_SELL_1798488000",
+      "symbol": "stpRNG2",
+      "symbol_name": "Step Index 200",
+      "profile": "STEP",
+      "timeframe": "M15",
+      "direction": "SELL",
+      "grade": "C",
+      "quality_score": 48,
+      "price": 11749.0,
+      "candle_epoch": 1798488000,
+      "timestamp_utc": "2026-12-28T20:00:00+00:00",
+      "detected_at_utc": "2026-12-28T20:22:03.448177+00:00",
+      "trend_bias": "NEUTRAL",
+      "htf_timeframe": "H1",
+      "htf_bias": "BEARISH",
+      "confluences": [
+        {
+          "category": "FIBONACCI",
+          "label": "Fibonacci 50.0%",
+          "detail": "Zona Descuento/Premium en 11749.90 (impulso 11775.40 → 11724.40)"
+        },
+        {
+          "category": "ORDER_BLOCK",
+          "label": "Order Block bajista + FVG",
+          "detail": "Zona 11745.40–11753.20 (fresco, 3.8x ATR)"
+        }
+      ],
+      "confirmation": null,
+      "risk_notes": [
+        "En zona sin vela de confirmación aún",
+        "Espacio libre moderado (1:1.40)"
+      ],
+      "entry": 11749.0,
+      "stop_loss": 11770.645,
+      "take_profit_1": 11718.697,
+      "take_profit_2": 11701.381,
+      "breakeven_1r": 11727.355,
+      "risk_reward": 1.4,
+      "chart_path": "charts/stpRNG2_M15_SELL_1798488000.png"
+    },
+    {
+      "id": "1HZ100V_M15_BUY_1798488000",
+      "symbol": "1HZ100V",
+      "symbol_name": "Volatility 100 (1s)",
+      "profile": "VOLATILITY",
+      "timeframe": "M15",
+      "direction": "BUY",
+      "grade": "C",
+      "quality_score": 52,
+      "price": 2514.05,
+      "candle_epoch": 1798488000,
+      "timestamp_utc": "2026-12-28T20:00:00+00:00",
+      "detected_at_utc": "2026-12-28T20:22:03.448106+00:00",
+      "trend_bias": "BULLISH",
+      "htf_timeframe": "H1",
+      "htf_bias": "BULLISH",
+      "confluences": [
+        {
+          "category": "FIBONACCI",
+          "label": "Fibonacci 50.0%",
+          "detail": "Zona Descuento/Premium en 2507.11 (impulso 2380.30 → 2633.93)"
+        },
+        {
+          "category": "ORDER_BLOCK",
+          "label": "Order Block alcista + FVG",
+          "detail": "Zona 2509.99–2532.67 (1er retesteo, 4.0x ATR)"
+        }
+      ],
+      "confirmation": null,
+      "risk_notes": [
+        "En zona sin vela de confirmación aún"
+      ],
+      "entry": 2514.05,
+      "stop_loss": 2490.2864,
+      "take_profit_1": 2547.319,
+      "take_profit_2": 2566.3299,
+      "breakeven_1r": 2537.8136,
+      "risk_reward": 1.4,
+      "chart_path": "charts/1HZ100V_M15_BUY_1798488000.png"
+    },
+    {
+      "id": "1HZ25V_M15_SELL_1798488000",
+      "symbol": "1HZ25V",
+      "symbol_name": "Volatility 25 (1s)",
+      "profile": "VOLATILITY",
+      "timeframe": "M15",
+      "direction": "SELL",
+      "grade": "B",
+      "quality_score": 58,
+      "price": 1000013.15,
+      "candle_epoch": 1798488000,
+      "timestamp_utc": "2026-12-28T20:00:00+00:00",
+      "detected_at_utc": "2026-12-28T20:22:03.447897+00:00",
+      "trend_bias": "NEUTRAL",
+      "htf_timeframe": "H1",
+      "htf_bias": "NEUTRAL",
+      "confluences": [
+        {
+          "category": "SR_ZONE",
+          "label": "Resistencia Flip (S→R)",
+          "detail": "Zona 1002159.65–1003261.07 (3 toques)"
+        },
+        {
+          "category": "FIBONACCI",
+          "label": "Fibonacci 50.0%",
+          "detail": "Zona Descuento/Premium en 1002866.29 (impulso 1007896.99 → 997835.59)"
+        }
+      ],
+      "confirmation": "Envolvente bajista",
+      "risk_notes": [
+        "En M15 la tendencia mayor está lateral"
+      ],
+      "entry": 1000013.15,
+      "stop_loss": 1003836.2207,
+      "take_profit_1": 994660.851,
+      "take_profit_2": 991602.3944,
+      "breakeven_1r": 996190.0793,
+      "risk_reward": 1.4,
+      "chart_path": "charts/1HZ25V_M15_SELL_1798488000.png"
+    },
+    {
+      "id": "1HZ50V_M30_BUY_1798486200",
+      "symbol": "1HZ50V",
+      "symbol_name": "Volatility 50 (1s)",
+      "profile": "VOLATILITY",
+      "timeframe": "M30",
+      "direction": "BUY",
+      "grade": "C",
+      "quality_score": 53,
+      "price": 255552.86,
+      "candle_epoch": 1798486200,
+      "timestamp_utc": "2026-12-28T19:30:00+00:00",
+      "detected_at_utc": "2026-12-28T20:22:03.448020+00:00",
+      "trend_bias": "NEUTRAL",
+      "htf_timeframe": "H4",
+      "htf_bias": "BULLISH",
+      "confluences": [
+        {
+          "category": "SR_ZONE",
+          "label": "Soporte clave",
+          "detail": "Zona 255115.25–255396.98 (2 toques)"
+        },
+        {
+          "category": "FIBONACCI",
+          "label": "Fibonacci 61.8% (OTE)",
+          "detail": "Zona Dorada (OTE) en 255441.50 (impulso 253690.35 → 258274.52)"
+        },
+        {
+          "category": "TRENDLINE",
+          "label": "Línea de tendencia alcista",
+          "detail": "Soporte dinámico en 255707.28 (3 toques)"
+        }
+      ],
+      "confirmation": "Barrido de liquidez (Sweep alcista)",
+      "risk_notes": [
+        "Contra tendencia macro EMA 200",
+        "Tendencia local bajista confirmada (EMA 21 < EMA 55 cayendo)",
+        "Espacio libre moderado (1:1.25)"
+      ],
+      "entry": 255552.86,
+      "stop_loss": 253567.4637,
+      "take_profit_1": 258043.7745,
+      "take_profit_2": 259920.7317,
+      "breakeven_1r": 257538.2563,
+      "risk_reward": 1.25,
+      "chart_path": "charts/1HZ50V_M30_BUY_1798486200.png"
+    },
     {
       "id": "1HZ100V_M15_BUY_1798485300",
       "symbol": "1HZ100V",
@@ -1591,6 +1754,46 @@
       "breakeven_1r": 2588.0428,
       "risk_reward": 1.4,
       "chart_path": "charts/1HZ100V_M15_BUY_1798485300.png"
+    },
+    {
+      "id": "BOOM300N_H1_BUY_1798484400",
+      "symbol": "BOOM300N",
+      "symbol_name": "Boom 300",
+      "profile": "BOOM",
+      "timeframe": "H1",
+      "direction": "BUY",
+      "grade": "C",
+      "quality_score": 53,
+      "price": 682.847,
+      "candle_epoch": 1798484400,
+      "timestamp_utc": "2026-12-28T19:00:00+00:00",
+      "detected_at_utc": "2026-12-28T20:22:03.448248+00:00",
+      "trend_bias": "NEUTRAL",
+      "htf_timeframe": "H4",
+      "htf_bias": "BULLISH",
+      "confluences": [
+        {
+          "category": "SR_ZONE",
+          "label": "Soporte Flip (R→S)",
+          "detail": "Zona 675.07–681.53 (2 toques)"
+        },
+        {
+          "category": "ORDER_BLOCK",
+          "label": "Order Block alcista + FVG",
+          "detail": "Zona 664.35–671.81 (fresco, 1.9x ATR)"
+        }
+      ],
+      "confirmation": null,
+      "risk_notes": [
+        "En zona sin vela de confirmación aún"
+      ],
+      "entry": 682.847,
+      "stop_loss": 660.4309,
+      "take_profit_1": 714.2296,
+      "take_profit_2": 732.1625,
+      "breakeven_1r": 705.2631,
+      "risk_reward": 1.4,
+      "chart_path": "charts/BOOM300N_H1_BUY_1798484400.png"
     },
     {
       "id": "1HZ75V_M30_SELL_1798484400",
@@ -3943,222 +4146,6 @@
       "breakeven_1r": 3011.6812,
       "risk_reward": 1.4,
       "chart_path": "charts/R_25_M15_SELL_1798459200.png"
-    },
-    {
-      "id": "BOOM900_M30_BUY_1798457400",
-      "symbol": "BOOM900",
-      "symbol_name": "Boom 900",
-      "profile": "BOOM",
-      "timeframe": "M30",
-      "direction": "BUY",
-      "grade": "A",
-      "quality_score": 81,
-      "price": 9185.793,
-      "candle_epoch": 1798457400,
-      "timestamp_utc": "2026-12-28T11:30:00+00:00",
-      "detected_at_utc": "2026-12-28T12:16:54.982700+00:00",
-      "trend_bias": "BULLISH",
-      "htf_timeframe": "H4",
-      "htf_bias": "NEUTRAL",
-      "confluences": [
-        {
-          "category": "SR_ZONE",
-          "label": "Soporte Flip (R→S)",
-          "detail": "Zona 9160.50–9173.82 (4 toques)"
-        },
-        {
-          "category": "FIBONACCI",
-          "label": "Fibonacci 61.8% (OTE)",
-          "detail": "Zona Dorada (OTE) en 9185.44 (impulso 9136.91 → 9263.95)"
-        },
-        {
-          "category": "TRENDLINE",
-          "label": "Línea de tendencia alcista",
-          "detail": "Soporte dinámico en 9171.42 (2 toques)"
-        }
-      ],
-      "confirmation": "Barrido de liquidez (Sweep alcista)",
-      "risk_notes": [
-        "En M30 la tendencia mayor está lateral"
-      ],
-      "entry": 9185.793,
-      "stop_loss": 9140.2743,
-      "take_profit_1": 9249.5192,
-      "take_profit_2": 9285.9342,
-      "breakeven_1r": 9231.3117,
-      "risk_reward": 1.4,
-      "chart_path": "charts/BOOM900_M30_BUY_1798457400.png"
-    },
-    {
-      "id": "R_100_M30_SELL_1798457400",
-      "symbol": "R_100",
-      "symbol_name": "Volatility 100",
-      "profile": "VOLATILITY",
-      "timeframe": "M30",
-      "direction": "SELL",
-      "grade": "A",
-      "quality_score": 68,
-      "price": 340.45,
-      "candle_epoch": 1798457400,
-      "timestamp_utc": "2026-12-28T11:30:00+00:00",
-      "detected_at_utc": "2026-12-28T12:16:54.982319+00:00",
-      "trend_bias": "BEARISH",
-      "htf_timeframe": "H4",
-      "htf_bias": "NEUTRAL",
-      "confluences": [
-        {
-          "category": "SR_ZONE",
-          "label": "Resistencia Flip (S→R)",
-          "detail": "Zona 341.96–343.66 (4 toques)"
-        },
-        {
-          "category": "FIBONACCI",
-          "label": "Fibonacci 50.0%",
-          "detail": "Zona Descuento/Premium en 342.84 (impulso 355.24 → 330.43)"
-        }
-      ],
-      "confirmation": "Pin Bar de rechazo bajista",
-      "risk_notes": [
-        "En M30 la tendencia mayor está lateral"
-      ],
-      "entry": 340.45,
-      "stop_loss": 344.97,
-      "take_profit_1": 334.122,
-      "take_profit_2": 330.506,
-      "breakeven_1r": 335.93,
-      "risk_reward": 1.4,
-      "chart_path": "charts/R_100_M30_SELL_1798457400.png"
-    },
-    {
-      "id": "1HZ75V_H1_BUY_1798455600",
-      "symbol": "1HZ75V",
-      "symbol_name": "Volatility 75 (1s)",
-      "profile": "VOLATILITY",
-      "timeframe": "H1",
-      "direction": "BUY",
-      "grade": "C",
-      "quality_score": 42,
-      "price": 2702.26,
-      "candle_epoch": 1798455600,
-      "timestamp_utc": "2026-12-28T11:00:00+00:00",
-      "detected_at_utc": "2026-12-28T12:16:54.982603+00:00",
-      "trend_bias": "NEUTRAL",
-      "htf_timeframe": "H4",
-      "htf_bias": "NEUTRAL",
-      "confluences": [
-        {
-          "category": "SR_ZONE",
-          "label": "Soporte clave",
-          "detail": "Zona 2667.20–2710.05 (6 toques)"
-        },
-        {
-          "category": "FIBONACCI",
-          "label": "Fibonacci 78.6%",
-          "detail": "Zona Descuento/Premium en 2719.12 (impulso 2695.51 → 2805.86)"
-        },
-        {
-          "category": "TRENDLINE",
-          "label": "Línea de tendencia alcista",
-          "detail": "Soporte dinámico en 2707.29 (5 toques)"
-        }
-      ],
-      "confirmation": null,
-      "risk_notes": [
-        "Contra tendencia macro EMA 200",
-        "En zona sin vela de confirmación aún"
-      ],
-      "entry": 2702.26,
-      "stop_loss": 2667.4554,
-      "take_profit_1": 2750.9865,
-      "take_profit_2": 2778.8301,
-      "breakeven_1r": 2737.0646,
-      "risk_reward": 1.4,
-      "chart_path": "charts/1HZ75V_H1_BUY_1798455600.png"
-    },
-    {
-      "id": "1HZ10V_H1_SELL_1798455600",
-      "symbol": "1HZ10V",
-      "symbol_name": "Volatility 10 (1s)",
-      "profile": "VOLATILITY",
-      "timeframe": "H1",
-      "direction": "SELL",
-      "grade": "C",
-      "quality_score": 53,
-      "price": 9891.96,
-      "candle_epoch": 1798455600,
-      "timestamp_utc": "2026-12-28T11:00:00+00:00",
-      "detected_at_utc": "2026-12-28T12:16:54.982513+00:00",
-      "trend_bias": "NEUTRAL",
-      "htf_timeframe": "H4",
-      "htf_bias": "BEARISH",
-      "confluences": [
-        {
-          "category": "SR_ZONE",
-          "label": "Resistencia Flip (S→R)",
-          "detail": "Zona 9889.41–9893.29 (3 toques)"
-        },
-        {
-          "category": "FIBONACCI",
-          "label": "Fibonacci 70.5% (OTE)",
-          "detail": "Zona Dorada (OTE) en 9890.03 (impulso 9904.64 → 9855.13)"
-        },
-        {
-          "category": "TRENDLINE",
-          "label": "Línea de tendencia bajista",
-          "detail": "Resistencia dinámica en 9898.11 (2 toques)"
-        }
-      ],
-      "confirmation": null,
-      "risk_notes": [
-        "En zona sin vela de confirmación aún"
-      ],
-      "entry": 9891.96,
-      "stop_loss": 9907.3744,
-      "take_profit_1": 9870.3798,
-      "take_profit_2": 9858.0483,
-      "breakeven_1r": 9876.5456,
-      "risk_reward": 1.4,
-      "chart_path": "charts/1HZ10V_H1_SELL_1798455600.png"
-    },
-    {
-      "id": "R_100_H1_SELL_1798455600",
-      "symbol": "R_100",
-      "symbol_name": "Volatility 100",
-      "profile": "VOLATILITY",
-      "timeframe": "H1",
-      "direction": "SELL",
-      "grade": "B",
-      "quality_score": 67,
-      "price": 340.45,
-      "candle_epoch": 1798455600,
-      "timestamp_utc": "2026-12-28T11:00:00+00:00",
-      "detected_at_utc": "2026-12-28T12:16:54.982412+00:00",
-      "trend_bias": "BEARISH",
-      "htf_timeframe": "H4",
-      "htf_bias": "NEUTRAL",
-      "confluences": [
-        {
-          "category": "SR_ZONE",
-          "label": "Resistencia Flip (S→R)",
-          "detail": "Zona 339.80–345.66 (7 toques)"
-        },
-        {
-          "category": "FIBONACCI",
-          "label": "Fibonacci 50.0%",
-          "detail": "Zona Descuento/Premium en 342.84 (impulso 355.24 → 330.43)"
-        }
-      ],
-      "confirmation": "Barrido de liquidez (Sweep bajista)",
-      "risk_notes": [
-        "Espacio libre moderado (1:1.39)"
-      ],
-      "entry": 340.45,
-      "stop_loss": 345.7639,
-      "take_profit_1": 333.089,
-      "take_profit_2": 328.7594,
-      "breakeven_1r": 335.1361,
-      "risk_reward": 1.39,
-      "chart_path": "charts/R_100_H1_SELL_1798455600.png"
     }
   ]
 }
